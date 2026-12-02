@@ -1,6 +1,6 @@
 # Next
 
-Updated: 2026-11-25
+Updated: 2026-12-02
 
 ## Where it stands
 
@@ -22,6 +22,7 @@ Rebuild the agent without ZeroWidth: replace the ZeroWidth call in `pages/api/pr
 
 ## Blocked or waiting
 
+- Pull request #3, the site's first tab icon, waits for TJ's merge: the analyst's couch and the DOCTOR's question, which TJ picked on 2026-12-02 (`public/favicon.svg` and `public/favicon.ico`; no page changes). The Project Register copies it once merged.
 - The owner is looking for his notes: the original system instructions and knowledge base.
 
 ## Open questions
