@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="ELIZA">
+  <title>ELIZA</title>
+  <rect x="3" y="3" width="58" height="58" fill="#ffffff" stroke="#141716" stroke-width="4"/>
+  <path d="M9 50V36Q9 30 14.5 30Q18 30 20 33.5L23 40H55V50Z" fill="#141716"/>
+  <rect x="11" y="50" width="4" height="5" fill="#141716"/><rect x="49" y="50" width="4" height="5" fill="#141716"/>
+  <path d="M34 9H51Q55 9 55 13V27Q55 31 51 31H40L34 37V31H34Q30 31 30 27V13Q30 9 34 9Z" fill="#141716"/><path d="M38.54 15.63C38.54 12.99 40.52 12 42.5 12C44.88 12 46.46 13.58 46.46 15.7C46.46 17.94 44.22 18.34 42.9 19.39C42.37 19.85 42.5 20.58 42.5 21.9" fill="none" stroke="#ffffff" stroke-width="2.9"/><rect x="40.98" y="23.48" width="3.04" height="3.04" fill="#ffffff"/>
+</svg>
