@@ -11,6 +11,8 @@ What survives of the agent:
 - The Google Doc "Embedding an Agent in a website" (March 2025): the request and reply shape. Each reply was JSON with `response` (in capitals), `reasoning` and `references`; the recorded reply cited Weizenbaum 1976, Turkle 2011 and Carr 2010.
 - Photos of the ELIZA exhibit, 21 February 2025, in Drive: the 1966 transcript, Norbert Landsteiner's 2005 implementation, and a Weizenbaum quote.
 
+The site's first tab icon, the analyst's couch with the DOCTOR's question, merged at TJ's word on 2026-12-02 (pull request #3) and checked live: eliza.aroughidea.com serves `favicon.svg` and `favicon.ico`.
+
 ## Next step
 
 Rebuild the agent without ZeroWidth: replace the ZeroWidth call in `pages/api/proxy.js` with one this repository controls, keep its instructions and knowledge in the repository, and keep the reply shape above, so eliza.aroughidea.com answers again. Use the owner's notes if he finds them.
@@ -22,7 +24,6 @@ Rebuild the agent without ZeroWidth: replace the ZeroWidth call in `pages/api/pr
 
 ## Blocked or waiting
 
-- Pull request #3, the site's first tab icon, waits for TJ's merge: the analyst's couch and the DOCTOR's question, which TJ picked on 2026-12-02 (`public/favicon.svg` and `public/favicon.ico`; no page changes). The Project Register copies it once merged.
 - The owner is looking for his notes: the original system instructions and knowledge base.
 
 ## Open questions
