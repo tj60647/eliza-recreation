@@ -4,29 +4,31 @@ Updated: 2026-12-02
 
 ## Where it stands
 
-ELIZA, a recreation of Joseph Weizenbaum's 1960s ELIZA running the DOCTOR script. Built 2 to 6 March 2025 as the sample agent for the Union College course History and Future of Technology Innovation in the Bay Area (Winter 2025). The chat page still publishes at eliza.aroughidea.com, but it does not answer: `pages/api/proxy.js` sends every message to a ZeroWidth agent, and ZeroWidth is gone. The agent's system instructions and knowledge base lived in ZeroWidth, not here. The owner decided on 2026-11-25 to rebuild it.
+ELIZA, a recreation of Joseph Weizenbaum's 1960s ELIZA running the DOCTOR script, at eliza.aroughidea.com. Built 2 to 6 March 2025 as the sample agent for the Union College course History and Future of Technology Innovation in the Bay Area (Winter 2025), answering through a ZeroWidth agent. ZeroWidth is gone, so the page has not answered since.
 
-What survives of the agent:
+On 2026-12-02, at the owner's word, the repository was renamed from `v0-embed-zerowidth-agent` to `eliza-recreation` (GitHub forwards the old address), GitHub's homepage for it now reads eliza.aroughidea.com, and the site on Vercel is renamed `eliza-recreation` too; it still answers at eliza.aroughidea.com and at the old `v0-embed-zerowidth-agent.vercel.app`. Pull request #4 removes ZeroWidth: the chat route answers by itself, in capitals, that ELIZA is being rebuilt, and calls no outside service. It waits for his merge, which publishes it.
+
+What survives of the old agent:
 - `config/config.js`: the opening line ("HOW DO YOU DO. PLEASE STATE YOUR PROBLEM.") and the suggested prompts.
 - The Google Doc "Embedding an Agent in a website" (March 2025): the request and reply shape. Each reply was JSON with `response` (in capitals), `reasoning` and `references`; the recorded reply cited Weizenbaum 1976, Turkle 2011 and Carr 2010.
 - Photos of the ELIZA exhibit, 21 February 2025, in Drive: the 1966 transcript, Norbert Landsteiner's 2005 implementation, and a Weizenbaum quote.
-
-The site's first tab icon, the analyst's couch with the DOCTOR's question, merged at TJ's word on 2026-12-02 (pull request #3) and checked live: eliza.aroughidea.com serves `favicon.svg` and `favicon.ico`.
+- The tab icon, the analyst's couch with the DOCTOR's question (pull request #3).
 
 ## Next step
 
-Rebuild the agent without ZeroWidth: replace the ZeroWidth call in `pages/api/proxy.js` with one this repository controls, keep its instructions and knowledge in the repository, and keep the reply shape above, so eliza.aroughidea.com answers again. Use the owner's notes if he finds them.
+Design the rebuild with the owner, in a session opened from `F:\repos\eliza-recreation`. What he wants (2026-12-02): "ELIZA was just a demo for embedding the ZeroWidth agent. But since we're no longer doing the ZeroWidth agent embedding, I can say, well, forget that. But recreating ELIZA was kind of interesting. Trivial, but interesting. And let's focus on that: recreating ELIZA, and it being able to discuss its context. Why it's interesting, and what's different about how you would do it today. And I'm sure there's lots of examples of people just doing exactly the same thing of copying ELIZA. But so what?" So the rebuild is two things: ELIZA itself, and a way to talk about it. Start by asking him how the two meet on the page, before building anything.
 
 ## After that
 
-- Remove ZeroWidth from the README, `.env` names and comments.
-- Rename the repository (the owner asked on 2026-11-25), then update the register to the new name.
+- Build the design he approves, so eliza.aroughidea.com answers again.
+- Its own health route and heartbeat, once something behind it can fail.
 
 ## Blocked or waiting
 
-- The owner is looking for his notes: the original system instructions and knowledge base.
+- Pull request #4 (ZeroWidth removed) waits for the owner's merge. After it: delete the setting `ZEROWIDTH_API_KEY` on Vercel (all three columns) and the local `.env`, which holds only that key; nothing reads either.
+- The owner may find his notes: the original system instructions and knowledge base. The rebuild does not wait for them.
 
 ## Open questions
 
-- Should the rebuild be a language model playing ELIZA, as the ZeroWidth agent was, or Weizenbaum's own DOCTOR script as he published it in 1966 (keywords, decomposition and reassembly rules), or both side by side?
-- The new name for the repository.
+- How ELIZA and the talk about its context fit together. Claude's reading of his words, for him to decide: ELIZA itself as Weizenbaum published the DOCTOR script in 1966 (keywords, decomposition and reassembly rules), and the discussion of its context from a language model, which can explain why ELIZA mattered and how it would be built today. In one chat, or side by side?
+- Whether to keep the old reply shape (`response`, `reasoning`, `references`) for the discussion, so each answer cites its sources.
