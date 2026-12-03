@@ -6,7 +6,7 @@ Updated: 2026-12-02
 
 ELIZA, a recreation of Joseph Weizenbaum's 1960s ELIZA running the DOCTOR script, at eliza.aroughidea.com. Built 2 to 6 March 2025 as the sample agent for the Union College course History and Future of Technology Innovation in the Bay Area (Winter 2025), answering through a ZeroWidth agent. ZeroWidth is gone, so the page has not answered since.
 
-On 2026-12-02, at the owner's word, the repository was renamed from `v0-embed-zerowidth-agent` to `eliza-recreation` (GitHub forwards the old address), GitHub's homepage for it now reads eliza.aroughidea.com, and the site on Vercel is renamed `eliza-recreation` too; it still answers at eliza.aroughidea.com and at the old `v0-embed-zerowidth-agent.vercel.app`. ZeroWidth is gone from it: pull request #4, merged at his word and published the same day, makes the chat route answer by itself, in capitals, that ELIZA is being rebuilt, calling no outside service. Checked live: a message sent to eliza.aroughidea.com and to the old address gets that reply (200). The dead `ZEROWIDTH_API_KEY` setting was then deleted on Vercel, which now holds no settings for this site, along with the local `.env` that held only that key.
+The site answers only at eliza.aroughidea.com, which is also GitHub's homepage for the repository. ZeroWidth is gone from it: since pull request #4 (2026-12-02) the chat route answers by itself, in capitals, that ELIZA is being rebuilt, calling no outside service, and Vercel holds no settings for the site. The repository and the site on Vercel were renamed `eliza-recreation` on 2026-12-02, at the owner's word.
 
 What survives of the old agent:
 - `config/config.js`: the opening line ("HOW DO YOU DO. PLEASE STATE YOUR PROBLEM.") and the suggested prompts.
@@ -21,6 +21,7 @@ Design the rebuild with the owner, in a session opened from `F:\repos\eliza-recr
 ## After that
 
 - Build the design he approves, so eliza.aroughidea.com answers again.
+- Rewrite the README around the rebuilt ELIZA: what ELIZA was, why it is interesting, and what is different about building it today. Until then it says the page is being rebuilt, with one line on ZeroWidth as history.
 - Its own health route and heartbeat, once something behind it can fail.
 
 ## Blocked or waiting
