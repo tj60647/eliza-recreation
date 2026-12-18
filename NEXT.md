@@ -24,14 +24,34 @@ On 2026-12-18, TJ described an example he can open whenever ELIZA comes up in co
 
 > ELIZA was just a demo for embedding the ZeroWidth agent. But since we're no longer doing the ZeroWidth agent embedding, I can say, well, forget that. But recreating ELIZA was kind of interesting. Trivial, but interesting. And let's focus on that: recreating ELIZA, and it being able to discuss its context. Why it's interesting, and what's different about how you would do it today. And I'm sure there's lots of examples of people just doing exactly the same thing of copying ELIZA. But so what?
 
+### How the two parts meet
+
+On 2026-12-18, TJ chose the structure in "Embedding an Agent in a website". Keep the conversation at the center. Each ELIZA turn carries its own explanation and sources in the order used in the March 2025 example.
+
+1. **Response** (`response`). ELIZA speaks in capitals, using DOCTOR.
+2. **Reasoning** (`reasoning`). Explain how the program arrived at this reply and what it invites the visitor to do. Keep the rule the program used distinct from our interpretation of its effect.
+3. **References** (`references`). Link to the material that supports this particular explanation. The books cited in the 2025 sample belong to that example.
+
+### Sketch of one turn
+
+The exchange comes from Weizenbaum's paper. The annotation is proposed copy for the explorable.
+
+> **You**<br>
+> Men are all alike.
+>
+> **Response**<br>
+> IN WHAT WAY
+>
+> **Reasoning**<br>
+> ELIZA picked out **alike**. That word points to a list of questions about similarity. This is the first one. It sounds as if ELIZA wants you to back up a generalization about men. Would it ask the same question about furniture? Try starting over with "Chairs are all alike."
+>
+> **References**<br>
+> [Joseph Weizenbaum, 1966, opening conversation and script appendix](https://doi.org/10.1145/365153.365168)<br>
+> [ELIZA Archaeology Project, the ALIKE rule](https://findingeliza.org/doctor.html)
+
 ## Next step
 
-Continue the design discussion with TJ from `F:\repos\eliza-recreation`. Decide when visitors should see the rules at work, then sketch one exchange together before building. The following experiment is a proposal.
-
-1. Talk to ELIZA. In [Weizenbaum's 1966 paper](https://doi.org/10.1145/365153.365168), the first input is "Men are all alike." ELIZA replies "IN WHAT WAY".
-2. Inspect the reply. Highlight **alike** and show how [the ALIKE rule](https://findingeliza.org/doctor.html) directs ELIZA to a list of questions. Show which question the program actually selected.
-3. Replay the turn. Replace "Men" with "Chairs", then try replacing "alike" with "different". Start each trial from the same point in the conversation so rotating replies don't obscure the effect of changing a word. Leave the visitor's original conversation intact.
-4. Connect the result to the larger question. Why can the same question sound perceptive in one exchange and absurd in another? How would a language model produce a reply today?
+Review the sketch with TJ in `F:\repos\eliza-recreation`. One proposal is to show the response immediately and let visitors expand Reasoning and References beneath it. They can return to an earlier reply without interrupting the conversation. Before building, decide how to handle questions about ELIZA's history and comparisons with a modern language model.
 
 ## After that
 
@@ -45,6 +65,5 @@ Continue the design discussion with TJ from `F:\repos\eliza-recreation`. Decide 
 
 ## Open questions
 
-- Should the rule appear on demand for a selected reply, stay visible alongside the conversation, or appear in guided experiments?
-- How much of the historical and modern context should come from short, sourced notes? Where would visitors benefit from asking follow-up questions?
-- If there is a separate discussion, would the old response format help present answers with sources?
+- Should the annotations start open for teaching or closed for an uninterrupted first encounter?
+- Would short, sourced notes cover the historical and modern context, or should a visitor be able to ask a question from a particular reply?
