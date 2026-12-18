@@ -1,12 +1,14 @@
 # Next
 
-Updated: 2026-12-02
+Updated: 2026-12-18
 
 ## Where it stands
 
-ELIZA, a recreation of Joseph Weizenbaum's 1960s ELIZA running the DOCTOR script, at eliza.aroughidea.com. Built 2 to 6 March 2025 as the sample agent for the Union College course History and Future of Technology Innovation in the Bay Area (Winter 2025), answering through a ZeroWidth agent. ZeroWidth is gone, so the page has not answered since.
+The [chat page](https://eliza.aroughidea.com) still shows three suggested prompts and a greeting that says ELIZA is running the DOCTOR script. The repo has yet to implement DOCTOR or a way to discuss ELIZA's history. Since [PR #4](https://github.com/tj60647/eliza-recreation/pull/4), `pages/api/proxy.js` answers every POST itself, without calling an outside service. A live check on 2026-12-18 returned "I AM BEING REBUILT AND CANNOT ANSWER YET. PLEASE COME BACK SOON."
 
-The site answers only at eliza.aroughidea.com, which is also GitHub's homepage for the repository. ZeroWidth is gone from it: since pull request #4 (2026-12-02) the chat route answers by itself, in capitals, that ELIZA is being rebuilt, calling no outside service, and Vercel holds no settings for the site. The repository and the site on Vercel were renamed `eliza-recreation` on 2026-12-02, at the owner's word.
+The repository and Vercel project were renamed `eliza-recreation` on 2026-12-02. As of 2026-12-18, `eliza.aroughidea.com` is the only domain configured on the Vercel project and the homepage listed on GitHub. The project has no environment variables.
+
+The chat page began on 1 March 2025. From 2 to 6 March it became a demonstration of Joseph Weizenbaum's ELIZA for the Union College course History and Future of Technology Innovation in the Bay Area (Winter 2025). A ZeroWidth agent supplied the replies. The page still sends user and session IDs with each message, but the current route ignores them.
 
 What survives of the old agent:
 - `config/config.js`: the opening line ("HOW DO YOU DO. PLEASE STATE YOUR PROBLEM.") and the suggested prompts.
