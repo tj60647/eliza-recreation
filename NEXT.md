@@ -18,7 +18,13 @@ What survives of the old agent:
 
 ## Next step
 
-Design the rebuild with the owner, in a session opened from `F:\repos\eliza-recreation`. What he wants (2026-12-02): "ELIZA was just a demo for embedding the ZeroWidth agent. But since we're no longer doing the ZeroWidth agent embedding, I can say, well, forget that. But recreating ELIZA was kind of interesting. Trivial, but interesting. And let's focus on that: recreating ELIZA, and it being able to discuss its context. Why it's interesting, and what's different about how you would do it today. And I'm sure there's lots of examples of people just doing exactly the same thing of copying ELIZA. But so what?" So the rebuild is two things: ELIZA itself, and a way to talk about it. Start by asking him how the two meet on the page, before building anything.
+TJ confirmed the status on 2026-12-18 and asked to begin the design discussion. We're waiting for his answer to the first question before building anything. How should visitors move from talking to ELIZA to asking about it?
+
+Continue the discussion from `F:\repos\eliza-recreation`. In TJ's words (2026-12-02):
+
+> ELIZA was just a demo for embedding the ZeroWidth agent. But since we're no longer doing the ZeroWidth agent embedding, I can say, well, forget that. But recreating ELIZA was kind of interesting. Trivial, but interesting. And let's focus on that: recreating ELIZA, and it being able to discuss its context. Why it's interesting, and what's different about how you would do it today. And I'm sure there's lots of examples of people just doing exactly the same thing of copying ELIZA. But so what?
+
+In [Weizenbaum's 1966 paper](https://doi.org/10.1145/365153.365168), ELIZA answers "Men are all alike" with "IN WHAT WAY". Starting a fresh conversation with "These chairs are all alike" would trigger the [same DOCTOR rule](https://findingeliza.org/doctor.html). What might a visitor hear in the first reply that the program never had to know?
 
 ## After that
 
@@ -32,5 +38,6 @@ Design the rebuild with the owner, in a session opened from `F:\repos\eliza-recr
 
 ## Open questions
 
-- How ELIZA and the talk about its context fit together. Claude's reading of his words, for him to decide: ELIZA itself as Weizenbaum published the DOCTOR script in 1966 (keywords, decomposition and reassembly rules), and the discussion of its context from a language model, which can explain why ELIZA mattered and how it would be built today. In one chat, or side by side?
+- Should the discussion open from a particular reply, sit beside ELIZA from the start, or share the transcript with a switch between speakers?
+- Should the recreation follow the published DOCTOR rules, and what should answer questions about ELIZA's history and how a modern system would work? A language model is one option.
 - Whether to keep the old reply shape (`response`, `reasoning`, `references`) for the discussion, so each answer cites its sources.
