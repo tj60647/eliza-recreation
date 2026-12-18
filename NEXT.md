@@ -32,6 +32,8 @@ On 2026-12-18, TJ chose the structure in "Embedding an Agent in a website". Keep
 2. **Reasoning** (`reasoning`). Explain how the program arrived at this reply and what it invites the visitor to do. Keep the rule the program used distinct from our interpretation of its effect.
 3. **References** (`references`). Link to the material that supports this particular explanation. The books cited in the 2025 sample belong to that example.
 
+TJ ruled out comparing ELIZA's replies with ChatGPT's. The experiment is to change what you say to ELIZA and discover which words matter to DOCTOR.
+
 ### Sketch of one turn
 
 The exchange comes from Weizenbaum's paper. The annotation is proposed copy for the explorable.
@@ -51,12 +53,12 @@ The exchange comes from Weizenbaum's paper. The annotation is proposed copy for 
 
 ## Next step
 
-Review the sketch with TJ in `F:\repos\eliza-recreation`. One proposal is to show the response immediately and let visitors expand Reasoning and References beneath it. They can return to an earlier reply without interrupting the conversation. Before building, decide how to handle questions about ELIZA's history and comparisons with a modern language model.
+Review the presentation of the three parts with TJ in `F:\repos\eliza-recreation`. The proposed mock-up shows the response immediately and lets visitors expand Reasoning and References beneath it. They can inspect an earlier reply without interrupting the conversation.
 
 ## After that
 
 - Build the design TJ approves. Check that the same interaction works on its own and embedded in an iframe.
-- Rewrite the README around the rebuilt ELIZA: what ELIZA was, why it is interesting, and what is different about building it today. Until then it says the page is being rebuilt, with one line on ZeroWidth as history.
+- Rewrite the README to explain what ELIZA was, why it is interesting, and how we recreated it for the web. Until then it says the page is being rebuilt, with one line on ZeroWidth as history.
 - Its own health route and heartbeat, once something behind it can fail.
 
 ## Blocked or waiting
@@ -66,4 +68,4 @@ Review the sketch with TJ in `F:\repos\eliza-recreation`. One proposal is to sho
 ## Open questions
 
 - Should the annotations start open for teaching or closed for an uninterrupted first encounter?
-- Would short, sourced notes cover the historical and modern context, or should a visitor be able to ask a question from a particular reply?
+- Where would a short historical note help visitors understand why an exchange mattered?
