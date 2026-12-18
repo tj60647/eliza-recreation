@@ -4,7 +4,9 @@ Updated: 2026-12-18
 
 ## Where it stands
 
-The [chat page](https://eliza.aroughidea.com) still shows three suggested prompts and a greeting that says ELIZA is running the DOCTOR script. The repo has yet to implement DOCTOR or a way to discuss ELIZA's history. Since [PR #4](https://github.com/tj60647/eliza-recreation/pull/4), `pages/api/proxy.js` answers every POST itself, without calling an outside service. A live check on 2026-12-18 returned "I AM BEING REBUILT AND CANNOT ANSWER YET. PLEASE COME BACK SOON."
+[PR #5](https://github.com/tj60647/eliza-recreation/pull/5) contains an interactive mock-up at `/mockup.html`. To review locally, open [public/mockup.html](public/mockup.html) in a browser or use `npm run dev` and visit [the local mock-up](http://localhost:3000/mockup.html). It uses A Rough Idea's v2 stylesheet and theme control. Five sample rules and a fallback run in the browser. Messages stay in the tab. The full DOCTOR interpreter is still ahead.
+
+The [production chat page](https://eliza.aroughidea.com) still shows three suggested prompts and a greeting that says ELIZA is running the DOCTOR script. Since [PR #4](https://github.com/tj60647/eliza-recreation/pull/4), `pages/api/proxy.js` answers every POST itself, without calling an outside service. A live check on 2026-12-18 returned "I AM BEING REBUILT AND CANNOT ANSWER YET. PLEASE COME BACK SOON."
 
 The repository and Vercel project were renamed `eliza-recreation` on 2026-12-02. As of 2026-12-18, `eliza.aroughidea.com` is the only domain configured on the Vercel project and the homepage listed on GitHub. The project has no environment variables.
 
@@ -34,30 +36,23 @@ On 2026-12-18, TJ chose the structure in "Embedding an Agent in a website". Keep
 
 TJ ruled out comparing ELIZA's replies with ChatGPT's. The experiment is to change what you say to ELIZA and discover which words matter to DOCTOR.
 
-### Sketch of one turn
+### What to try in the mock-up
 
-The exchange comes from Weizenbaum's paper. The annotation is proposed copy for the explorable.
+The first exchange comes from [Weizenbaum's paper](https://doi.org/10.1145/365153.365168). The greeting follows the [published DOCTOR script](https://github.com/anthay/ELIZA/blob/master/scripts/ELIZA-script-DOCTOR-original-1966-CACM-appendix.txt), which says "TELL ME" where the 2025 page says "STATE".
 
-> **You**<br>
-> Men are all alike.
->
-> **Response**<br>
-> IN WHAT WAY
->
-> **Reasoning**<br>
-> ELIZA picked out **alike**. That word points to a list of questions about similarity. This is the first one. It sounds as if ELIZA wants you to back up a generalization about men. Would it ask the same question about furniture? Try starting over with "Chairs are all alike."
->
-> **References**<br>
-> [Joseph Weizenbaum, 1966, opening conversation and script appendix](https://doi.org/10.1145/365153.365168)<br>
-> [ELIZA Archaeology Project, the ALIKE rule](https://findingeliza.org/doctor.html)
+1. Open **Reasoning** under "IN WHAT WAY" if it is folded. Choose "Chairs are all alike." Only the subject changes. The [ALIKE rule](https://findingeliza.org/doctor.html) still picks the same question. This experiment leaves later turns and any draft intact.
+2. Choose "I remember my first day." Edit it and send. Inspect the highlighted word and how ELIZA reuses the rest of the sentence. Open **References** for the sources behind the explanation.
+3. Try **Start over** to clear the transcript and the reply counters. Reload to restore the published exchange.
+
+The mock-up opens the first explanation when there is room. It folds later explanations and all references. In a short embed the first explanation also starts folded. An iframe hides the platform header. We tested the standalone page at phone, tablet and desktop sizes and the embedded page at 600 × 400.
 
 ## Next step
 
-Review the presentation of the three parts with TJ in `F:\repos\eliza-recreation`. The proposed mock-up shows the response immediately and lets visitors expand Reasoning and References beneath it. They can inspect an earlier reply without interrupting the conversation.
+Review the working mock-up with TJ from `F:\repos\eliza-recreation`. Decide whether to keep the opening exchange and its first explanation visible by default. The main site and the A Rough Idea platform are unchanged. Leave PR #5 for TJ to merge.
 
 ## After that
 
-- Build the design TJ approves. Check that the same interaction works on its own and embedded in an iframe.
+- Implement the published DOCTOR rules for the design TJ approves. Derive the explanation from the actual rule used on each turn. Check the published conversation and test changes of wording, repeated keywords and memory.
 - Rewrite the README to explain what ELIZA was, why it is interesting, and how we recreated it for the web. Until then it says the page is being rebuilt, with one line on ZeroWidth as history.
 - Its own health route and heartbeat, once something behind it can fail.
 
