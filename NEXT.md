@@ -1,6 +1,6 @@
 # Next
 
-Updated: 2026-12-18
+Updated: 2026-12-19
 
 ## Where it stands
 
@@ -10,21 +10,22 @@ The page runs [the published DOCTOR script](public/DOCTOR.txt) in the browser, w
 
 ## Next step
 
-Point the explorables at this page. TJ remembers an ELIZA reference in “the explorables instructions”, which can now link here, among the many other ELIZA clones. A search on 2026-12-18 did not find it in `llm-explorables` (main, every branch, GitHub code search), in the design system, or in Claude's notes and skills. The only page found that mentions ELIZA is the A Rough Idea projects gallery, `aroughidea-platform/src/data/projects.ts`, whose `eliza` entry already links to eliza.aroughidea.com. Its description still says “A clone of Weizenbaum's DOCTOR script with reasoning traces and academic references.” Ask TJ where the instruction is, then add the link there, in that repository's own session.
+TJ adds an ELIZA mention to the explorables instructions, linking to eliza.aroughidea.com as one of the many ELIZA clones. The mention probably doesn't exist yet (TJ, 2026-12-19). A search on 2026-12-18 found none in `llm-explorables` (main, every branch, GitHub code search), in the design system, or in Claude's notes and skills. The only page found that mentions ELIZA is the A Rough Idea projects gallery, `aroughidea-platform/src/data/projects.ts`, whose `eliza` entry already links to eliza.aroughidea.com.
 
 ## After that
 
-- Refresh the gallery description in `aroughidea-platform` to match the rebuild: the 1966 DOCTOR script running in the browser, explaining the rule behind each reply.
+- ELIZA has a relationship with [SNARC](https://github.com/tj60647/snarc), the neural-net physical machine demo: both are historical machines that TJ has recreated (TJ, 2026-12-19). Musicolour might belong with them too, but stays out for now (TJ, 2026-12-19). What the relationship becomes is open: a grouping in the Project Register (TJ makes those on the register's page), links between the two sites, or both.
+- Refresh the gallery entry's description in `aroughidea-platform` (still “A clone of Weizenbaum's DOCTOR script with reasoning traces and academic references.”) to match the rebuild: the 1966 DOCTOR script running in the browser, explaining the rule behind each reply.
 - If the page gets embedded in an A Rough Idea host, check it inside that host. The [README](README.md) shows the iframe setup. Measure the room left for the transcript and composer while the host's own navigation shows.
 - Optional tidy-up: the merged branches `docs/eliza-rebuild-plan`, `update/neutral-eliza-example` and `remove-zerowidth` still exist locally and on GitHub, along with `ccr-d0e52714-6x32qi`.
 
 ## Blocked or waiting
 
-- The explorables link waits on TJ saying where that instruction is.
+- The explorables mention waits on TJ writing it.
 
 ## Open questions
 
-- Where is the explorables instruction that mentions ELIZA?
+- How should ELIZA and SNARC be tied together as recreated historical machines: a Project Register grouping, links between the sites, or both? Musicolour stays out for now.
 
 ## Checks for the standalone page and embed
 
