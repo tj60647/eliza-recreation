@@ -23,6 +23,8 @@ p { margin: 0; }
 }
 .ds-dialog-actions { justify-content: end; }
 .ds-dialog a { text-decoration: underline; }
+.about-version { margin-bottom: var(--ds-space-5); }
+.about-version p { margin-top: var(--ds-space-3); }
 
 button svg {
   width: var(--ds-icon-size);

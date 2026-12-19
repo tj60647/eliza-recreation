@@ -72,16 +72,26 @@ function Header({ showScript }) {
       </div>
       <dialog className="ds-dialog" ref={about} aria-labelledby="about-title">
         <h2 id="about-title">ELIZA and DOCTOR</h2>
-        <p>At MIT in the 1960s, you could type a sentence to Joseph Weizenbaum’s ELIZA and read its reply on paper.
-          The drawing illustrates the kind of printing terminal he described in{" "}
-          <a href="https://courses.cs.umbc.edu/331/papers/eliza.january1966.html" target="_blank" rel="noreferrer">his 1966 paper</a>.</p>
-        <p>A script called DOCTOR gave ELIZA the role of a therapist. On this page, a{" "}
-          <a href="https://github.com/tj60647/eliza-recreation/blob/60f13330bd90046f0a946287d5dd5665190ca287/lib/eliza.mjs" target="_blank" rel="noreferrer">JavaScript interpreter</a>{" "}
-          runs <a href={doctorSource} target="_blank" rel="noreferrer">Anthony Hay’s transcription of DOCTOR</a> in your browser.
-          In the opening exchange, the word “computers” alone prompts “DO COMPUTERS WORRY YOU”.</p>
-        <p>For comparison, we ran the{" "}
-          <a href="https://github.com/rupertl/eliza-ctss" target="_blank" rel="noreferrer">restored ELIZA program</a>{" "}
-          separately on MIT’s CTSS operating system using the s709 IBM 7094 emulator.</p>
+        <p>Joseph Weizenbaum created ELIZA at MIT in the 1960s. A set of written rules called DOCTOR
+          let the program play the role of a therapist.</p>
+        <p>When you say “Computers make me nervous,” ELIZA asks “DO COMPUTERS WORRY YOU”.
+          It sounds as though ELIZA noticed how you felt. But the word that triggered the question was “computers”.</p>
+        <p>Turn on <strong>Show reasoning and references</strong>. Under <strong>Reasoning</strong>,
+          try changing “nervous” to “happy”. Does the question still fit?</p>
+        <details className="about-version">
+          <summary>Which version is this?</summary>
+          <p>This page follows the rules in{" "}
+            <a href="https://courses.cs.umbc.edu/331/papers/eliza.january1966.html" target="_blank" rel="noreferrer">Weizenbaum’s 1966 paper</a>.
+            A <a href="https://github.com/tj60647/eliza-recreation/blob/60f13330bd90046f0a946287d5dd5665190ca287/lib/eliza.mjs" target="_blank" rel="noreferrer">JavaScript interpreter</a>{" "}
+            in your browser runs <a href={doctorSource} target="_blank" rel="noreferrer">Anthony Hay’s transcription of DOCTOR</a>.</p>
+          <p>The <a href={`${doctorSource}#L150-L161`} target="_blank" rel="noreferrer">rule for “computers”</a>{" "}
+            points to six questions listed under “computer”. The first is “DO COMPUTERS WORRY YOU”.</p>
+          <p>A separate project runs the <a href="https://github.com/rupertl/eliza-ctss" target="_blank" rel="noreferrer">restored ELIZA program</a>{" "}
+            on an emulator, a virtual copy of MIT’s computer. In our test with the same opening sentence,
+            that version gave a general reply without mentioning computers.</p>
+          <p>The drawing illustrates a printing terminal like the one Weizenbaum described. You typed a message
+            and read the reply on paper.</p>
+        </details>
         <form method="dialog" className="ds-dialog-actions">
           <button className="ds-button ds-button--ghost">Close</button>
           <button type="button" className="ds-button ds-button--primary" onClick={() => {
