@@ -1,66 +1,48 @@
 # Next
 
-Updated: 2026-12-18
+Updated 2026-12-18
 
 ## Where it stands
 
-[PR #5](https://github.com/tj60647/eliza-recreation/pull/5) contains an interactive mock-up at `/mockup.html`. To review locally, open [public/mockup.html](public/mockup.html) in a browser or use `npm run dev` and visit [the local mock-up](http://localhost:3000/mockup.html). It uses A Rough Idea's v2 stylesheet and theme control. Five sample rules and a fallback run in the browser. Messages stay in the tab. The full DOCTOR interpreter is still ahead.
+[PR #5](https://github.com/tj60647/eliza-recreation/pull/5) on `docs/eliza-rebuild-plan` replaces the placeholder with the working explorable at `/`. The PR is open for TJ to review. Leave it unmerged. The working page replaces the earlier five-rule mock-up at `/mockup.html`. Use the preview linked in the PR or run `npm run dev` and visit [localhost:3000](http://localhost:3000/).
 
-The [production chat page](https://eliza.aroughidea.com) still shows three suggested prompts and a greeting that says ELIZA is running the DOCTOR script. Since [PR #4](https://github.com/tj60647/eliza-recreation/pull/4), `pages/api/proxy.js` answers every POST itself, without calling an outside service. A live check on 2026-12-18 returned "I AM BEING REBUILT AND CANNOT ANSWER YET. PLEASE COME BACK SOON."
+The branch runs [the published DOCTOR script](public/DOCTOR.txt) in the browser. The [interpreter](lib/eliza.mjs) records the rules behind each reply. The conversation stays in tab memory. The old proxy, user and session identifiers, configuration file and unused dependencies are gone from this branch. No keys are needed. No changes have been made to the host platform.
 
-The repository and Vercel project were renamed `eliza-recreation` on 2026-12-02. As of 2026-12-18, `eliza.aroughidea.com` is the only domain configured on the Vercel project and the homepage listed on GitHub. The project has no environment variables.
-
-The chat page began on 1 March 2025. From 2 to 6 March it became a demonstration of Joseph Weizenbaum's ELIZA for the Union College course History and Future of Technology Innovation in the Bay Area (Winter 2025). A ZeroWidth agent supplied the replies. The page still sends user and session IDs with each message, but the current route ignores them.
-
-What survives of the old agent:
-- `config/config.js`: the opening line ("HOW DO YOU DO. PLEASE STATE YOUR PROBLEM.") and the suggested prompts.
-- The Google Doc "Embedding an Agent in a website" (March 2025) describes the web component and includes one sample reply with `response`, `reasoning` and `references`. The explanation describes the intent of a question about computer use. The sample cites Weizenbaum (1976), Turkle (2011) and Carr (2010). It gives no original system prompt or record of a DOCTOR rule firing.
-- Photos of the ELIZA exhibit, 21 February 2025, in Drive: the 1966 transcript, Norbert Landsteiner's 2005 implementation, and a Weizenbaum quote.
-- The tab icon, the analyst's couch with the DOCTOR's question (pull request #3).
-
-## Design direction
-
-On 2026-12-18, TJ described an example he can open whenever ELIZA comes up in conversation. It belongs in Explorables. Recreate ELIZA running DOCTOR and let visitors discover how it worked through their own exchanges. Keep the additions small. The same example should work inside the A Rough Idea platform and on its own at eliza.aroughidea.com.
-
-### In TJ's words (2026-12-02)
-
-> ELIZA was just a demo for embedding the ZeroWidth agent. But since we're no longer doing the ZeroWidth agent embedding, I can say, well, forget that. But recreating ELIZA was kind of interesting. Trivial, but interesting. And let's focus on that: recreating ELIZA, and it being able to discuss its context. Why it's interesting, and what's different about how you would do it today. And I'm sure there's lots of examples of people just doing exactly the same thing of copying ELIZA. But so what?
-
-### How the two parts meet
-
-On 2026-12-18, TJ chose the structure in "Embedding an Agent in a website". Keep the conversation at the center. Each ELIZA turn carries its own explanation and sources in the order used in the March 2025 example.
-
-1. **Response** (`response`). ELIZA speaks in capitals, using DOCTOR.
-2. **Reasoning** (`reasoning`). Explain how the program arrived at this reply and what it invites the visitor to do. Keep the rule the program used distinct from our interpretation of its effect.
-3. **References** (`references`). Link to the material that supports this particular explanation. The books cited in the 2025 sample belong to that example.
-
-TJ ruled out comparing ELIZA's replies with ChatGPT's. The experiment is to change what you say to ELIZA and discover which words matter to DOCTOR.
-
-### What to try in the mock-up
-
-The first exchange comes from [Weizenbaum's paper](https://doi.org/10.1145/365153.365168). The greeting follows the [published DOCTOR script](https://github.com/anthay/ELIZA/blob/master/scripts/ELIZA-script-DOCTOR-original-1966-CACM-appendix.txt), which says "TELL ME" where the 2025 page says "STATE".
-
-1. Open **Reasoning** under "IN WHAT WAY" if it is folded. Choose "Chairs are all alike." Only the subject changes. The [ALIKE rule](https://findingeliza.org/doctor.html) still picks the same question. This experiment leaves later turns and any draft intact.
-2. Choose "I remember my first day." Edit it and send. Inspect the highlighted word and how ELIZA reuses the rest of the sentence. Open **References** for the sources behind the explanation.
-3. Try **Start over** to clear the transcript and the reply counters. Reload to restore the published exchange.
-
-The mock-up opens the first explanation when there is room. It folds later explanations and all references. In a short embed the first explanation also starts folded. An iframe hides the platform header. We tested the standalone page at phone, tablet and desktop sizes and the embedded page at 600 × 400.
+[Production](https://eliza.aroughidea.com/) still runs `main` at `0f27c46` from [PR #4](https://github.com/tj60647/eliza-recreation/pull/4). Its greeting claims DOCTOR is running, but the proxy returns a fixed rebuilding notice. Checked 2026-12-18. The repo and Vercel project were renamed `eliza-recreation` on 2026-12-02. The Vercel project has no environment variables and its only configured custom domain is `eliza.aroughidea.com`.
 
 ## Next step
 
-Review the working mock-up with TJ from `F:\repos\eliza-recreation`. Decide whether to keep the opening exchange and its first explanation visible by default. The main site and the A Rough Idea platform are unchanged. Leave PR #5 for TJ to merge.
+Review the [PR preview](https://github.com/tj60647/eliza-recreation/pull/5) with TJ from `F:\repos\eliza-recreation\`. Check whether the first explanation should stay open by default and how the example fits in Explorables. TJ owns the merge decision. After approval and a merge, check the production page and the embed in the intended host. The host integration is still ahead.
 
-## After that
+1. Try “Chairs are all alike.” under the opening reply. Both sentences run as first turns. The same ALIKE rule leads to DIT and “IN WHAT WAY”. Type the line into the conversation instead to get the next question.
+2. Send “I remember my first day.” Open **Reasoning**, **Rule details** and **References** to see why REMEMBER won, which words changed and the matching script lines.
+3. Choose **Start over**. Send “My bicycle.”, “Clouds.” and “Rain.” The third reply recalls a line saved on the first turn. Reload to restore the published opening.
 
-- Implement the published DOCTOR rules for the design TJ approves. Derive the explanation from the actual rule used on each turn. Check the published conversation and test changes of wording, repeated keywords and memory.
-- Rewrite the README to explain what ELIZA was, why it is interesting, and how we recreated it for the web. Until then it says the page is being rebuilt, with one line on ZeroWidth as history.
-- Its own health route and heartbeat, once something behind it can fail.
+## Design decisions
 
-## Blocked or waiting
+On 2026-12-18 TJ asked for a small pedagogical explorable that works in A Rough Idea and on its own. He chose the structure from the March 2025 Google Doc *Embedding an Agent in a website*. No ChatGPT comparison.
 
-- We checked the embedding document, its earlier revisions and the course material. We haven't found the original ZeroWidth instructions or knowledge base. The rebuild can proceed without them.
+1. **Response** comes from DOCTOR in capitals.
+2. **Reasoning** explains the actual rule and invites a change of wording. Expand **Rule details** to inspect keyword priorities, substitutions, patterns, reply selection, redirects and memory.
+3. **References** links to Weizenbaum’s paper and the lines used on that turn.
 
-## Open questions
+The first explanation opens when there is room. Later explanations and all references start folded. An iframe hides the site header. **About ELIZA** gives historical context and links to the script. The drawing is an illustration of a printing terminal. [Weizenbaum’s paper](https://courses.cs.umbc.edu/331/papers/eliza.january1966.html) describes a remotely connected typewriter.
 
-- Should the annotations start open for teaching or closed for an uninterrupted first encounter?
-- Where would a short historical note help visitors understand why an exchange mattered?
+## Historical target and checks
+
+TJ approved using the January 1966 appendix with a browser interpreter. [Anthony Hay’s transcription](https://github.com/anthay/ELIZA/blob/8c8a4e96cf7d6159fef66d4ab37ded6a1755d778/scripts/ELIZA-script-DOCTOR-original-1966-CACM-appendix.txt) preserves the spelling and comments out duplicated print lines. The greeting uses “TELL ME” where the March 2025 demo said “STATE”.
+
+- `npm test` covers all 15 published exchanges, including the memory from turn 3 recalled on turn 15. `npm run build` produces the static page. See the [README](README.md) for setup, source credits and limits.
+- During development, 358 inputs in one conversation matched Hay’s C++ interpreter using the same script. This separate comparison included keyword entries, different wordings, repeats and fallback behavior.
+- Ran the [restored MAD-SLIP program on CTSS](https://github.com/rupertl/eliza-ctss) separately with tapes 100 and 200. [The surviving versions differ](https://arxiv.org/html/2501.06707v1#S7). Tape 100 answered the opening through ARE. Tape 200 gave “IN WHAT WAY” but missed the plural in “Computers make me nervous.” The printed COMPUTERS alias determines the answer here.
+- Checked the built page in Chromium at phone, tablet, landscape and desktop sizes and inside a 600 × 400 iframe. Verified the published conversation, isolated chairs variation, draft preservation, reset, theme, source links and absence of chat requests.
+
+## Project history
+
+The page began on 1 March 2025 as a course demo for Union College’s History and Future of Technology Innovation in the Bay Area (Winter 2025). A ZeroWidth agent supplied the replies. The March Google Doc contains one response with reasoning and references to Weizenbaum (1976), Turkle (2011) and Carr (2010). Neither its revisions nor the course materials yielded the agent instructions or knowledge base. The published script stands on its own. Drive also has 21 February 2025 exhibit photos of the transcript, Norbert Landsteiner’s implementation and a Weizenbaum quote. The couch favicon came from PR #3.
+
+### In TJ’s words (2026-12-02)
+
+> ELIZA was just a demo for embedding the ZeroWidth agent. But since we're no longer doing the ZeroWidth agent embedding, I can say, well, forget that. But recreating ELIZA was kind of interesting. Trivial, but interesting. And let's focus on that: recreating ELIZA, and it being able to discuss its context. Why it's interesting, and what's different about how you would do it today. And I'm sure there's lots of examples of people just doing exactly the same thing of copying ELIZA. But so what?
+
+A separate health route and heartbeat can wait until there is a backend to monitor.

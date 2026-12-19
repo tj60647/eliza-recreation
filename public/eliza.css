@@ -5,6 +5,9 @@ html {
 
 body[data-ds-page="tool"] {
   background: var(--ds-bg);
+}
+
+#__next {
   height: 100vh;
   height: 100dvh;
   display: grid;
@@ -14,6 +17,21 @@ body[data-ds-page="tool"] {
 .ds-tools { margin-left: auto; gap: var(--ds-space-4); }
 button { font: inherit; color: inherit; cursor: pointer; }
 p { margin: 0; }
+
+dialog {
+  margin: auto;
+  max-width: min(56ch, 92vw);
+  color: var(--ds-text);
+  background: var(--ds-bg);
+  padding: var(--ds-space-6);
+  border: var(--ds-line) solid var(--ds-ink);
+  white-space: normal;
+  font: var(--ds-type-body)/var(--ds-leading-body) var(--ds-font-text);
+}
+dialog::backdrop { background: rgb(0 0 0 / 40%); }
+dialog p, dialog form { margin-top: var(--ds-space-4); }
+dialog form { text-align: right; }
+dialog a, .references a { text-decoration: underline; text-underline-offset: 0.18em; }
 
 button svg {
   width: var(--ds-icon-size);
@@ -179,8 +197,8 @@ summary::before {
   transform: rotate(-45deg);
 }
 
-details[open] summary { color: var(--ds-text); font-weight: var(--ds-weight-semibold); }
-details[open] summary::before { transform: translateY(-15%) rotate(45deg); }
+details[open] > summary { color: var(--ds-text); font-weight: var(--ds-weight-semibold); }
+details[open] > summary::before { transform: translateY(-15%) rotate(45deg); }
 
 .annotation, .references ol {
   margin: var(--ds-space-1) 0 var(--ds-space-2);
@@ -191,6 +209,16 @@ details[open] summary::before { transform: translateY(-15%) rotate(45deg); }
 }
 
 .annotation p { max-width: 64ch; }
+.trace { margin-top: var(--ds-space-2); font-size: var(--ds-type-ui); }
+.trace dl { margin: 0 0 var(--ds-space-3); }
+.trace dt {
+  font-weight: var(--ds-weight-semibold);
+  padding-top: var(--ds-space-2);
+  margin-top: var(--ds-space-2);
+  border-top: var(--ds-line) solid var(--ds-rule);
+}
+.trace dd { margin: var(--ds-space-1) 0 0; }
+.trace p { color: var(--ds-text-2); }
 .variation { font-weight: var(--ds-weight-semibold); padding-bottom: 0; }
 .variation::before { content: "↻"; margin-right: var(--ds-space-2); }
 .variation:hover { color: var(--ds-text-2); }
@@ -225,7 +253,7 @@ details[open] summary::before { transform: translateY(-15%) rotate(45deg); }
 #composer p { margin-top: var(--ds-space-2); }
 
 /* Leave framing to the host when the same page is embedded. */
-.embedded body[data-ds-page] { grid-template-rows: minmax(0, 1fr); }
+.embedded #__next { grid-template-rows: minmax(0, 1fr); }
 .embedded header { display: none; }
 .embedded main { padding: var(--ds-space-4); }
 
@@ -267,9 +295,16 @@ details[open] summary::before { transform: translateY(-15%) rotate(45deg); }
 
 @media (max-width: 540px) {
   html { --column: var(--ds-space-7); }
-  .ds-topbar .ds-label { display: none; }
+  .ds-topbar { column-gap: var(--ds-space-2); }
+  .ds-tools .ds-button span { display: none; }
+  .ds-topbar .ds-tools { gap: var(--ds-space-1); }
+  .ds-tools .ds-button { padding-inline: var(--ds-space-1); }
   .ds-topbar, main { padding-inline: var(--ds-space-4); }
-  main { padding-block: var(--ds-space-4); gap: var(--ds-space-4); }
+  main { padding-block: var(--ds-space-3); gap: var(--ds-space-3); }
+  .chat-head { padding-bottom: var(--ds-space-1); }
+  .annotation { padding-block: var(--ds-space-2); }
+  .trace { margin-top: var(--ds-space-1); }
+  #composer { padding-top: var(--ds-space-2); }
   .line > span, #composer p { font-size: var(--ds-type-caption); }
 }
 
@@ -292,6 +327,7 @@ details[open] summary::before { transform: translateY(-15%) rotate(45deg); }
 }
 
 @media (max-width: 359px) {
+  .ds-topbar a.ds-crumb, .ds-topbar a.ds-crumb + span { display: none; }
   #restart svg { display: none; }
   #restart { padding-inline: 0; }
   .chat-head h2 { font-size: var(--ds-type-body); }
