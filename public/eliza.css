@@ -12,7 +12,7 @@ html {
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
-.ds-tools { margin-left: auto; gap: var(--ds-space-4); }
+.ds-tools { margin-left: auto; gap: var(--ds-space-2); }
 button { font: inherit; color: inherit; cursor: pointer; }
 p { margin: 0; }
 
@@ -55,6 +55,16 @@ main.ds-split {
   gap: var(--ds-space-5);
 }
 
+#introduction-content { display: contents; }
+.intro-heading { display: flex; align-items: center; gap: var(--ds-space-2); }
+.intro-heading .intro-toggle { display: none; }
+
+/* Keep the divider's last size in place while the left pane is folded. */
+@media (min-width: 841px) and (min-height: 581px) {
+  main[data-intro="folded"] { grid-template-columns: minmax(0, 1fr) !important; }
+  main[data-intro="folded"] > :is(#introduction, [role="separator"]) { display: none; }
+}
+
 .workspace {
   display: flex;
   container-type: inline-size;
@@ -77,8 +87,8 @@ h1 {
   line-height: 1;
 }
 
-.intro p {
-  margin-top: var(--ds-space-4);
+#introduction-content p {
+  margin-top: calc(-1 * var(--ds-space-2));
   line-height: var(--ds-leading-body);
   color: var(--ds-text-2);
 }
@@ -125,7 +135,18 @@ h1 {
 .examples button::after { content: "↘"; margin-left: var(--ds-space-2); }
 .examples button:hover, summary:hover { background: var(--ds-hover); }
 .examples button:focus-visible, .variation:focus-visible { outline-offset: calc(-1 * var(--ds-focus-width)); }
-#sample-picker { display: none; }
+#sample-picker {
+  display: none;
+  margin-left: auto;
+  width: var(--ds-space-9);
+  color: var(--ds-text);
+  background: var(--ds-bg);
+  font: var(--ds-weight-medium) var(--ds-type-ui) var(--ds-font-text);
+  min-height: var(--ds-control-height);
+  border: none;
+  cursor: pointer;
+}
+main[data-intro="folded"] #sample-picker { display: block; }
 
 .chat {
   grid-template-rows: auto minmax(0, 1fr) auto;
@@ -315,17 +336,29 @@ details[open] > summary::before { transform: translateY(-15%) rotate(45deg); }
   background: var(--ds-band);
 }
 @container (width < 880px) {
-  .chat:has(+ #doctor-script) { display: none; }
+  .chat:has(+ #doctor-script:not([hidden])) { display: none; }
   #doctor-script { border-left: 0; padding: var(--ds-space-4); }
 }
 
 /* Leave framing to the host when the same page is embedded. */
-html:not(.embedded) .ds-statusbar .script-toggle, .embedded .ds-statusbar a { display: none; }
+html:not(.embedded) .ds-statusbar button, .embedded .ds-statusbar a { display: none; }
 .embedded #__next { grid-template-rows: minmax(0, 1fr) auto; }
 .embedded header { display: none; }
 .embedded .chat { padding: var(--ds-space-4); }
 
+@media (max-width: 960px) {
+  .ds-topbar .intro-toggle span { display: none; }
+}
+
 @media (max-width: 840px), (max-height: 580px) {
+  .ds-topbar .intro-toggle, .ds-statusbar .intro-toggle { display: none; }
+  .intro-heading .intro-toggle {
+    display: inline-flex;
+    min-width: var(--ds-touch);
+    padding: 0;
+  }
+  .intro-heading .intro-toggle span { display: none; }
+  .intro-heading .intro-toggle svg { transform: rotate(90deg); }
   main.ds-split {
     grid-template-columns: minmax(0, 1fr) !important;
     grid-template-rows: auto minmax(0, 1fr);
@@ -335,24 +368,14 @@ html:not(.embedded) .ds-statusbar .script-toggle, .embedded .ds-statusbar a { di
     display: grid;
     padding: var(--ds-space-4) var(--ds-space-5) 0;
     grid-template-columns: 1fr auto;
-    gap: var(--ds-space-3);
+    gap: var(--ds-space-2) var(--ds-space-3);
   }
   .chat { padding: var(--ds-space-4) var(--ds-space-5); }
   h1 { font-size: var(--ds-type-h1); }
-  .intro p { font-size: var(--ds-type-ui); margin-top: var(--ds-space-2); line-height: var(--ds-leading-ui); }
-  .terminal { width: min(28vw, calc(var(--ds-space-9) * 1.6)); place-self: center; }
+  #introduction-content p { font-size: var(--ds-type-ui); margin-top: 0; line-height: var(--ds-leading-ui); }
+  .terminal { grid-area: 1 / 2 / span 2; width: min(28vw, calc(var(--ds-space-9) * 1.6)); place-self: center; }
   .examples { display: none; }
-  #sample-picker {
-    display: block;
-    margin-left: auto;
-    width: var(--ds-space-9);
-    color: var(--ds-text);
-    background: var(--ds-bg);
-    font: var(--ds-weight-medium) var(--ds-type-ui) var(--ds-font-text);
-    min-height: var(--ds-touch);
-    border: none;
-    cursor: pointer;
-  }
+  #sample-picker { display: block; min-height: var(--ds-touch); }
   .chat-head { padding-bottom: var(--ds-space-2); }
   h2 { font-size: var(--ds-type-h3); }
   .notes { margin-left: 0; }

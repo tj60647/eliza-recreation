@@ -4,6 +4,7 @@ import Head from "next/head";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import Exchange, { Reply } from "../components/Exchange";
+import PanelIcon from "../components/PanelIcon";
 import ScriptPane, { replyLine } from "../components/ScriptPane";
 import { parseScript } from "../lib/script.mjs";
 import { createSession } from "../lib/eliza.mjs";
@@ -46,7 +47,7 @@ function ThemeButton() {
   );
 }
 
-function Header({ scriptButton, showScript }) {
+function Header({ panelButtons, showScript }) {
   const about = useRef(null);
   const aboutButton = useRef(null);
   return (
@@ -63,7 +64,7 @@ function Header({ scriptButton, showScript }) {
       <span className="ds-crumb-sep" aria-hidden="true">/</span>
       <span className="ds-crumb" aria-current="page">ELIZA</span>
       <div className="ds-tools">
-        {scriptButton}
+        {panelButtons}
         <button ref={aboutButton} className="ds-button ds-button--ghost" type="button" aria-label="About ELIZA" onClick={() => about.current.showModal()}>
           About<span> ELIZA</span>
         </button>
@@ -99,15 +100,19 @@ export default function Home({ source }) {
   const [turns, setTurns] = useState([opening]);
   const transcript = useRef(null);
   const input = useRef(null);
+  const [introOpen, setIntroOpen] = useState(true);
   const [view, setView] = useState(null);
+  const [scriptOpen, setScriptOpen] = useState(false);
   const trigger = useRef(null);
-  function showScript(button, line = replyLine(turns.at(-1)?.trace)) {
+
+  function showScript(button, line) {
     trigger.current = button;
-    setView({ line });
+    if (line || !view) setView({ line: line ?? replyLine(turns.at(-1)?.trace) });
+    setScriptOpen(true);
   }
 
   function hideScript() {
-    setView(null);
+    setScriptOpen(false);
     requestAnimationFrame(() => {
       const target = trigger.current?.isConnected ? trigger.current : input.current;
       target.focus({ preventScroll: true });
@@ -121,8 +126,8 @@ export default function Home({ source }) {
   function tryLine(line) {
     input.current.value = line;
     // In a narrow split the script occupies the conversation's place.
-    if (view && !input.current.getClientRects().length) {
-      setView(null);
+    if (scriptOpen && !input.current.getClientRects().length) {
+      setScriptOpen(false);
       requestAnimationFrame(() => input.current.focus());
     } else input.current.focus();
   }
@@ -133,7 +138,7 @@ export default function Home({ source }) {
     if (text) {
       const reply = session.respond(text);
       setTurns(previous => [...previous, reply]);
-      if (view) setView({ line: replyLine(reply.trace), follow: true });
+      if (view) setView({ line: replyLine(reply.trace), follow: scriptOpen });
     }
     tryLine("");
   }
@@ -141,17 +146,30 @@ export default function Home({ source }) {
   function restart() {
     setConversation({ session: createSession(script) });
     setTurns([]);
-    if (view) setView({ line: 1, follow: true });
+    if (view) setView({ line: 1, follow: scriptOpen });
     tryLine("");
   }
 
-  const scriptButton = (
-    <button type="button" className="ds-button script-toggle" aria-expanded={!!view}
-      aria-controls={view ? "doctor-script" : undefined}
-      onClick={event => view ? hideScript() : showScript(event.currentTarget)}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" /></svg>
-      {view ? "Hide" : "View"} DOCTOR script
+  const introButton = (
+    <button type="button" className="ds-button intro-toggle" aria-expanded={introOpen}
+      aria-controls="introduction-content" aria-label={introOpen ? "Hide introduction" : "View introduction"}
+      title={introOpen ? "Hide introduction" : "View introduction"}
+      onClick={() => setIntroOpen(open => !open)}>
+      <PanelIcon side="left" open={introOpen} />
+      <span>{introOpen ? "Hide" : "View"} introduction</span>
     </button>
+  );
+
+  const panelButtons = (
+    <>
+      {introButton}
+      <button type="button" className="ds-button script-toggle" aria-expanded={scriptOpen}
+        aria-controls={view ? "doctor-script" : undefined}
+        onClick={event => scriptOpen ? hideScript() : showScript(event.currentTarget)}>
+        <PanelIcon side="right" open={scriptOpen} />
+        {scriptOpen ? "Hide" : "View"} DOCTOR script
+      </button>
+    </>
   );
 
   return (
@@ -162,17 +180,17 @@ export default function Home({ source }) {
         <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
       </Head>
       <Script src="https://design-system.aroughidea.com/v2/split.js" />
-      <Header scriptButton={scriptButton} showScript={showScript} />
-      <main className="ds-split">
+      <Header panelButtons={panelButtons} showScript={showScript} />
+      <main className="ds-split" data-intro={introOpen ? "open" : "folded"}>
         <aside id="introduction" className="ds-dock" aria-label="About the program">
-          <div className="intro">
-            <h1>ELIZA</h1>
+          <div className="intro-heading"><h1>ELIZA</h1>{introButton}</div>
+          <div id="introduction-content" hidden={!introOpen}>
             <p>In 1966, Joseph Weizenbaum described a program that could play the part of a therapist. Which of your words does it actually use?</p>
-          </div>
-          <img className="terminal" src="/terminal.svg" alt="Illustration of a printing terminal" width="340" height="224" />
-          <div className="examples">
-            <h2>Try a line</h2>
-            {examples.map(line => <button type="button" key={line} onClick={() => tryLine(line)}>{line}</button>)}
+            <img className="terminal" src="/terminal.svg" alt="Illustration of a printing terminal" width="340" height="224" />
+            <div className="examples">
+              <h2>Try a line</h2>
+              {examples.map(line => <button type="button" key={line} onClick={() => tryLine(line)}>{line}</button>)}
+            </div>
           </div>
         </aside>
         <div role="separator" tabIndex={0} aria-label="Width of introduction" aria-controls="introduction"
@@ -206,11 +224,11 @@ export default function Home({ source }) {
               </div>
             </form>
           </section>
-          {view && <ScriptPane source={source} script={script} view={view} close={hideScript} />}
+          {view && <ScriptPane source={source} script={script} open={scriptOpen} view={view} close={hideScript} />}
         </div>
       </main>
       <footer className="ds-statusbar">
-        {scriptButton}
+        {panelButtons}
         <a href="/DOCTOR.txt" target="_blank" rel="noreferrer">DOCTOR script (plain text) ↗</a>
         <p>Your words stay in this tab.</p>
       </footer>

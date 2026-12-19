@@ -10,16 +10,19 @@ The branch runs [the published DOCTOR script](public/DOCTOR.txt) in the browser.
 
 TJ’s layout review on 2026-12-18 led to a full-window v2 workbench. Keep the large ELIZA title, drawing and examples on the left. The divider can be dragged or moved with the keyboard. The transcript scrolls independently, leaving the composer and **View DOCTOR script** visible. The script can sit beside the conversation or take its place in a narrow pane.
 
+TJ specified independent folds for the introduction on the left and DOCTOR source on the right. The introduction starts open and the script folded. Folding both gives the conversation the full width. The sample prompts stay available under **Try a line**. Those three examples were written for this demo. The opening exchange comes from the 1966 paper.
+
 [Production](https://eliza.aroughidea.com/) still runs `main` at `0f27c46` from [PR #4](https://github.com/tj60647/eliza-recreation/pull/4). Its greeting claims DOCTOR is running, but the proxy returns a fixed rebuilding notice. Checked 2026-12-18. The repo and Vercel project were renamed `eliza-recreation` on 2026-12-02. The Vercel project has no environment variables and its only configured custom domain is `eliza.aroughidea.com`.
 
 ## Next step
 
-Review the full-width [PR preview](https://github.com/tj60647/eliza-recreation/pull/5) and script viewer with TJ from `F:\repos\eliza-recreation\`. TJ owns the merge decision. After approval and a merge, check the production page and the embed in the intended host. The host integration is still ahead.
+Review the [PR preview](https://github.com/tj60647/eliza-recreation/pull/5) and its two folding panes with TJ from `F:\repos\eliza-recreation\`. TJ owns the merge decision. After approval and a merge, check the production page and the embed in the intended host. The host integration is still ahead.
 
 1. Try “Chairs are all alike.” under the opening reply. Both sentences run as first turns. The same ALIKE rule leads to DIT and “IN WHAT WAY”. Type the line into the conversation instead to get the next question.
 2. Send “I remember my first day.” Open **Reasoning**, **Rule details** and **References** to see why REMEMBER won, which words changed and the matching script lines.
 3. Choose **Start over**. Send “My bicycle.”, “Clouds.” and “Rain.” The third reply recalls a line saved on the first turn. Reload to restore the published opening.
 4. Click **View DOCTOR script** beside **About ELIZA** in the top bar. The same action is in the About dialog. In an iframe it sits at the bottom left. Try **Jump to a rule**, a **View line** button in the rule details, and the plain-text file. On a wide screen, leave the script open and send a line to follow the next reply.
+5. Resize the introduction, jump to a rule, then fold each pane and open it again. The divider, script selection and draft should be where you left them. On a phone, the introduction folds using the button beside ELIZA.
 
 ## Design decisions
 

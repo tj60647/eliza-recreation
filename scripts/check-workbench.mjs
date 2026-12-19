@@ -51,7 +51,17 @@ async function checkScript(page) {
   const before = await intro.boundingBox();
   await page.waitForFunction(() => document.querySelector(".ds-split").style.gridTemplateColumns);
   await divider.press("ArrowRight");
-  assert.ok((await intro.boundingBox()).width > before.width);
+  const resized = await intro.boundingBox();
+  assert.ok(resized.width > before.width);
+  const foldIntro = page.getByRole("button", { name: "Hide introduction" });
+  const restoreIntro = page.getByRole("button", { name: "View introduction" });
+  const chat = page.locator(".chat");
+  await foldIntro.click();
+  assert.equal(await divider.isVisible(), false);
+  assert.equal((await chat.boundingBox()).width, page.viewportSize().width);
+  assert.equal(await page.locator("#sample-picker").isVisible(), true);
+  await restoreIntro.click();
+  assert.equal((await intro.boundingBox()).width, resized.width);
   await divider.press("ArrowLeft");
 
   const input = page.locator("#message");
@@ -64,6 +74,19 @@ async function checkScript(page) {
   assert.equal((await current.textContent()).trim(), "(IN WHAT WAY)");
   await page.getByLabel("Jump to a rule").selectOption({ label: "ALIKE" });
   assert.match(await current.textContent(), /ALIKE 10/);
+  const combined = await chat.boundingBox();
+  await foldIntro.click();
+  assert.ok((await chat.boundingBox()).width > combined.width);
+  assert.equal(await current.isVisible(), true);
+  const listing = page.locator("#doctor-script pre");
+  const scroll = await listing.evaluate(element => (element.scrollTop = 275));
+  await page.getByRole("button", { name: "Hide DOCTOR script" }).click();
+  assert.equal((await chat.boundingBox()).width, page.viewportSize().width);
+  await toggle.click();
+  assert.equal(await listing.evaluate(element => element.scrollTop), scroll);
+  assert.match(await current.textContent(), /ALIKE 10/);
+  await restoreIntro.click();
+  await listing.focus();
   await page.keyboard.press("Escape");
   assert.equal(await input.inputValue(), "An unfinished line");
   await page.getByRole("button", { name: "About ELIZA" }).click();
@@ -86,6 +109,10 @@ async function checkScript(page) {
   await page.keyboard.press("Escape");
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await foldIntro.click();
+  assert.equal(await page.locator(".terminal").isVisible(), false);
+  await restoreIntro.click();
+  assert.equal(await page.locator(".terminal").isVisible(), true);
   await toggle.click();
   assert.equal(await input.isVisible(), false);
   await page.keyboard.press("Escape");

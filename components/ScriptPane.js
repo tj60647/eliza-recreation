@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import PanelIcon from "./PanelIcon";
 
 // Use the same one-based coordinates as the interpreter and the transcription.
 export function replyLine(trace) {
@@ -6,10 +7,11 @@ export function replyLine(trace) {
   return trace?.recalled?.line ?? last?.templateLine ?? last?.line ?? 1;
 }
 
-export default function ScriptPane({ source, script, view, close }) {
+export default function ScriptPane({ source, script, open, view, close }) {
   const [selection, select] = useState(view);
   const active = useRef(null);
   const listing = useRef(null);
+  const lastShown = useRef(null);
   const lines = useMemo(() => source.trimEnd().split("\n"), [source]);
   const entries = useMemo(() => [
     { name: "MEMORY", line: script.memory.line }, ...script.rules.values(),
@@ -17,20 +19,23 @@ export default function ScriptPane({ source, script, view, close }) {
 
   useEffect(() => { select(view); }, [view]);
   useEffect(() => {
+    if (!open) return;
     const container = listing.current;
     const row = active.current;
-    // Keep the pattern above the selected reply in sight. Never scroll the host page.
-    container.scrollTop = row.offsetTop - container.clientHeight / 3;
-    if (!selection.follow) container.focus({ preventScroll: true });
-  }, [selection]);
+    // Reopening the same selection keeps the reader's scroll position.
+    const changed = lastShown.current !== selection;
+    if (changed) container.scrollTop = row.offsetTop - container.clientHeight / 3;
+    if (!changed || !selection.follow) container.focus({ preventScroll: true });
+    lastShown.current = selection;
+  }, [selection, open]);
 
   return (
-    <section id="doctor-script" className="ds-dock" aria-labelledby="script-heading"
+    <section id="doctor-script" className="ds-dock" hidden={!open} aria-labelledby="script-heading"
       onKeyDown={event => { if (event.key === "Escape") close(); }}>
       <div className="ds-drawer-head">
         <h2 id="script-heading">DOCTOR script</h2>
-        <button type="button" className="ds-icon-button" onClick={close} aria-label="Close script">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
+        <button type="button" className="ds-icon-button" onClick={close} aria-label="Close script" title="Hide DOCTOR script">
+          <PanelIcon side="right" open />
         </button>
       </div>
       <div className="script-tools">
