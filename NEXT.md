@@ -18,7 +18,6 @@ TJ checks [PR #7](https://github.com/tj60647/eliza-recreation/pull/7)'s preview 
 - ELIZA has a relationship with [SNARC](https://github.com/tj60647/snarc), the neural-net physical machine demo: both are historical machines that TJ has recreated (TJ, 2026-12-19). Musicolour might belong with them too, but stays out for now (TJ, 2026-12-19). What the relationship becomes is open: a grouping in the Project Register (TJ makes those on the register's page), links between the two sites, or both.
 - Refresh the gallery entry's description in `aroughidea-platform` (still “A clone of Weizenbaum's DOCTOR script with reasoning traces and academic references.”) to match the rebuild: the 1966 DOCTOR script running in the browser, explaining the rule behind each reply.
 - If the page gets embedded in an A Rough Idea host, check it inside that host. The [README](README.md) shows the iframe setup. Measure the room left for the transcript and composer while the host's own navigation shows.
-- Optional tidy-up: the merged branches `docs/eliza-rebuild-plan`, `update/neutral-eliza-example` and `remove-zerowidth` still exist locally and on GitHub, along with `ccr-d0e52714-6x32qi`.
 
 ## Blocked or waiting
 
