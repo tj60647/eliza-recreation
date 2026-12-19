@@ -12,7 +12,7 @@ TJ’s layout review on 2026-12-18 led to a full-window v2 workbench. Keep the l
 
 TJ shared the MDes Thesis Season exhibition planner as the reference for folding panes. Use **‹ Fold** in the ELIZA heading and **Fold ›** in the DOCTOR script heading. Each folded pane leaves a thin, labeled strip that opens it again. The introduction starts open and the script starts folded. On phones, the controls stay in the headings and the introduction folds upward.
 
-TJ chose “Computers make me nervous.” as the opening example. DOCTOR replies “DO COMPUTERS WORRY YOU”. The follow-up on `update/neutral-eliza-example` uses “Chairs are all alike.” under **Try a line** to demonstrate the ALIKE rule. After **Start over**, the computer example returns to the list. The historical conversation stays intact in the tests.
+TJ chose “Computers make me nervous.” as the opening example. DOCTOR replies “DO COMPUTERS WORRY YOU”. [PR #6](https://github.com/tj60647/eliza-recreation/pull/6) uses “Professors are all alike.” under **Try a line** to demonstrate the ALIKE rule. After **Start over**, the computer example returns to the list. The historical conversation stays intact in the tests.
 
 **Show reasoning and references** beside **Start over** starts off. It switches annotations and keyword highlighting on or off for the whole conversation, including future replies. Turning it back on restores individual folds. Starting over keeps the setting and reloading resets it.
 

@@ -55,7 +55,7 @@ test("a redirect shares a reply cycle across different keywords within one sessi
   const first = session.respond("Men are all alike.");
   assert.deepEqual(first.trace.steps.map(step => step.key), ["ALIKE", "DIT"]);
   assert.equal(first.response, "IN WHAT WAY");
-  assert.equal(fresh("Chairs are all alike.").response, first.response);
+  assert.equal(fresh("Professors are all alike.").response, first.response);
   assert.equal(session.respond("The same.").response, "WHAT RESEMBLANCE DO YOU SEE");
   for (let i = 2; i < 8; i++) assert.equal(session.respond("Alike").trace.steps[1].index, i);
   assert.equal(session.respond("Alike").response, first.response);

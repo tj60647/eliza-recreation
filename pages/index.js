@@ -112,7 +112,7 @@ export default function Home({ source }) {
   });
   const [turns, setTurns] = useState([opening]);
   const [showNotes, setShowNotes] = useState(false);
-  const examples = [opening ? "Chairs are all alike." : openingPrompt, "They always interrupt me.", "I remember my first day."];
+  const examples = [opening ? "Professors are all alike." : openingPrompt, "They always interrupt me.", "I remember my first day."];
   const transcript = useRef(null);
   const input = useRef(null);
   const [introOpen, setIntroOpen] = useState(true);
