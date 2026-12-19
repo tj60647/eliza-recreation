@@ -39,7 +39,7 @@ TJ approved using the January 1966 appendix with a browser interpreter. [Anthony
 - During development, 358 inputs in one conversation matched Hay’s C++ interpreter using the same script. This separate comparison included keyword entries, different wordings, repeats and fallback behavior.
 - Ran the [restored MAD-SLIP program on CTSS](https://github.com/rupertl/eliza-ctss) separately with tapes 100 and 200. [The surviving versions differ](https://arxiv.org/html/2501.06707v1#S7). Tape 100 answered the opening through ARE. Tape 200 gave “IN WHAT WAY” but missed the plural in “Computers make me nervous.” The printed COMPUTERS alias determines the answer here.
 - Checked the built page in Chromium at phone, tablet, landscape and desktop sizes and inside a 600 × 400 iframe. Verified the published conversation, isolated chairs variation, draft preservation, reset, theme, source links and absence of chat requests.
-- The [PR checks](.github/workflows/checks.yml) include `npm run test:layout`. They measure the workbench and the margins around its contents. Preserve this check when changing the layout. The [README](README.md) explains how to run the frame check against other workbenches.
+- The [PR checks](.github/workflows/checks.yml) include `npm run test:layout`. They measure the workbench and the margins around its contents. The check rejected the old 1,128 px cap when it was reintroduced for a test. Both ELIZA and the design system’s workbench demo passed the frame measurements at 1280, 1440 and 1920 px. The [README](README.md) explains how to run the frame check against other workbenches.
 
 ## Project history
 
