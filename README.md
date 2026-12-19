@@ -11,7 +11,7 @@ This A Rough Idea explorable lets you talk to ELIZA and inspect what happened. I
 Run `npm ci`, then `npm run dev` and open [localhost:3000](http://localhost:3000/). No keys or environment variables are needed.
 
 - **Show reasoning and references** starts off. Switch it on beside **Start over**. Under **Reasoning**, try “Computers make me happy.” as a separate first turn. Sending the same line in the conversation advances the list of questions.
-- The opening prompt was written for this demo. To try the first sentence from [Weizenbaum’s paper](https://doi.org/10.1145/365153.365168), select “Men are all alike.” under **Try a line**.
+- Under **Try a line**, select “Professors are all alike.” and send it. ELIZA asks “IN WHAT WAY”. Open **Rule details** to see how “alike” led to that question.
 - Select “I remember my first day.” Edit it and send. Open **Rule details** to see the keyword priorities, substitutions and the part of your sentence that filled a numbered slot. **References** links to the lines in the script.
 - Select the **DOCTOR script** strip on the right edge. The source opens at the line behind the latest reply. Choose **Jump to a rule** to browse, or **Plain text** to open the whole file. Each **View line** button in the rule details takes you straight to that line.
 - Use **‹ Fold** beside ELIZA or **Fold ›** beside DOCTOR script to make more room for the conversation. Click a labeled strip to reopen the pane at the same divider width or script position. Sending another message moves the script to the new reply. On narrow screens, reopen the panes from the ELIZA and Conversation headings.

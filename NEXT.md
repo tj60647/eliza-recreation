@@ -4,7 +4,7 @@ Updated 2026-12-18
 
 ## Where it stands
 
-TJ approved [PR #5](https://github.com/tj60647/eliza-recreation/pull/5) for merge on 2026-12-18. It replaces the placeholder and earlier five-rule mock-up with the [ELIZA explorable](https://eliza.aroughidea.com/) at `/`. To work locally, run `npm run dev` and visit [localhost:3000](http://localhost:3000/).
+[PR #5](https://github.com/tj60647/eliza-recreation/pull/5) merged on 2026-12-18. The [ELIZA explorable](https://eliza.aroughidea.com/) is live at `/`. The production page passed desktop, phone and 600 × 400 iframe checks. To work locally, run `npm run dev` and visit [localhost:3000](http://localhost:3000/).
 
 The page runs [the published DOCTOR script](public/DOCTOR.txt) in the browser. The [interpreter](lib/eliza.mjs) records the rules behind each reply. The conversation stays in tab memory. The old proxy, user and session identifiers, configuration file and unused dependencies are gone. No keys are needed.
 
@@ -12,7 +12,7 @@ TJ’s layout review on 2026-12-18 led to a full-window v2 workbench. Keep the l
 
 TJ shared the MDes Thesis Season exhibition planner as the reference for folding panes. Use **‹ Fold** in the ELIZA heading and **Fold ›** in the DOCTOR script heading. Each folded pane leaves a thin, labeled strip that opens it again. The introduction starts open and the script starts folded. On phones, the controls stay in the headings and the introduction folds upward.
 
-TJ chose “Computers make me nervous.” as the opening example. It was written for the demo. DOCTOR replies “DO COMPUTERS WORRY YOU”. The 1966 paper’s “Men are all alike.” is available under **Try a line**. After **Start over**, the computer example returns to the list.
+TJ chose “Computers make me nervous.” as the opening example. DOCTOR replies “DO COMPUTERS WORRY YOU”. [PR #6](https://github.com/tj60647/eliza-recreation/pull/6) uses “Professors are all alike.” under **Try a line** to demonstrate the ALIKE rule. After **Start over**, the computer example returns to the list. The historical conversation stays intact in the tests.
 
 **Show reasoning and references** beside **Start over** starts off. It switches annotations and keyword highlighting on or off for the whole conversation, including future replies. Turning it back on restores individual folds. Starting over keeps the setting and reloading resets it.
 
@@ -47,7 +47,7 @@ TJ approved using the January 1966 appendix with a browser interpreter. [Anthony
 
 - `npm test` covers all 15 published exchanges, including the memory from turn 3 recalled on turn 15. `npm run build` produces the static page. See the [README](README.md) for setup, source credits and limits.
 - During development, 358 inputs in one conversation matched Hay’s C++ interpreter using the same script. This separate comparison included keyword entries, different wordings, repeats and fallback behavior.
-- Ran the [restored MAD-SLIP program on CTSS](https://github.com/rupertl/eliza-ctss) separately with tapes 100 and 200. [The surviving versions differ](https://arxiv.org/html/2501.06707v1#S7). Tape 100 answered “Men are all alike.” through ARE. Tape 200 gave “IN WHAT WAY” but missed the plural in “Computers make me nervous.” The printed COMPUTERS alias determines the answer here.
+- Ran the [restored MAD-SLIP program on CTSS](https://github.com/rupertl/eliza-ctss) separately with tapes 100 and 200. [The surviving versions differ](https://arxiv.org/html/2501.06707v1#S7). Tape 100 answered the first line of the published conversation through ARE. Tape 200 gave “IN WHAT WAY” but missed the plural in “Computers make me nervous.” The printed COMPUTERS alias determines the answer here.
 - Checked the built page in Chromium at phone, tablet, landscape and desktop sizes and inside a 600 × 400 iframe. Verified the published conversation, the opening example and its variation, draft preservation, reset, theme, source links and absence of chat requests.
 - The [PR checks](.github/workflows/checks.yml) include `npm run test:layout`. They measure the workbench and the margins around its contents. The check rejected the old 1,128 px cap when it was reintroduced for a test. Both ELIZA and the design system’s workbench demo passed the frame measurements at 1280, 1440 and 1920 px. The [README](README.md) explains how to run the frame check against other workbenches.
 
