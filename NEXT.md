@@ -1,26 +1,30 @@
 # Next
 
-Updated 2026-12-18
+Updated: 2026-12-18
 
 ## Where it stands
 
-[PR #5](https://github.com/tj60647/eliza-recreation/pull/5) merged on 2026-12-18. The [ELIZA explorable](https://eliza.aroughidea.com/) is live at `/`. The production page passed desktop, phone and 600 × 400 iframe checks. To work locally, run `npm run dev` and visit [localhost:3000](http://localhost:3000/).
+Paused at a good stopping point (TJ, 2026-12-18). The [ELIZA explorable](https://eliza.aroughidea.com/) is live and finished for now. `main` is clean, there are no open pull requests, and the live page serves [PR #6](https://github.com/tj60647/eliza-recreation/pull/6), the last change (“Professors are all alike.” under **Try a line**).
 
-The page runs [the published DOCTOR script](public/DOCTOR.txt) in the browser. The [interpreter](lib/eliza.mjs) records the rules behind each reply. The conversation stays in tab memory. The old proxy, user and session identifiers, configuration file and unused dependencies are gone. No keys are needed.
-
-TJ’s layout review on 2026-12-18 led to a full-window v2 workbench. Keep the large ELIZA title, drawing and examples on the left. The divider can be dragged or moved with the keyboard. The transcript scrolls independently, leaving the composer visible. The script can sit beside the conversation or take its place in a narrow pane.
-
-TJ shared the MDes Thesis Season exhibition planner as the reference for folding panes. Use **‹ Fold** in the ELIZA heading and **Fold ›** in the DOCTOR script heading. Each folded pane leaves a thin, labeled strip that opens it again. The introduction starts open and the script starts folded. On phones, the controls stay in the headings and the introduction folds upward.
-
-TJ chose “Computers make me nervous.” as the opening example. DOCTOR replies “DO COMPUTERS WORRY YOU”. [PR #6](https://github.com/tj60647/eliza-recreation/pull/6) uses “Professors are all alike.” under **Try a line** to demonstrate the ALIKE rule. After **Start over**, the computer example returns to the list. The historical conversation stays intact in the tests.
-
-**Show reasoning and references** beside **Start over** starts off. It switches annotations and keyword highlighting on or off for the whole conversation, including future replies. Turning it back on restores individual folds. Starting over keeps the setting and reloading resets it.
-
-Vercel deploys `main` to [eliza.aroughidea.com](https://eliza.aroughidea.com/). The repo and Vercel project were renamed `eliza-recreation` on 2026-12-02. The fixed rebuilding notice belonged to [PR #4](https://github.com/tj60647/eliza-recreation/pull/4).
+The page runs [the published DOCTOR script](public/DOCTOR.txt) in the browser, with no server and no keys. The [interpreter](lib/eliza.mjs) records the rules behind each reply, and **Show reasoning and references** explains them. The layout is a full-window v2 workbench: an introduction you can resize and fold, a conversation that scrolls on its own, and the DOCTOR script in a pane you can fold. The opening example is “Computers make me nervous.” → “DO COMPUTERS WORRY YOU”. To work locally, run `npm run dev` and visit [localhost:3000](http://localhost:3000/).
 
 ## Next step
 
-Integrate the production page into A Rough Idea Explorables and verify it within the host. PR #5 only changes the ELIZA repo. The [README](README.md) shows the iframe setup. Check the space available for the transcript and composer with the host’s own navigation visible.
+Point the explorables at this page. TJ remembers an ELIZA reference in “the explorables instructions”, which can now link here, among the many other ELIZA clones. A search on 2026-12-18 did not find it in `llm-explorables` (main, every branch, GitHub code search), in the design system, or in Claude's notes and skills. The only page found that mentions ELIZA is the A Rough Idea projects gallery, `aroughidea-platform/src/data/projects.ts`, whose `eliza` entry already links to eliza.aroughidea.com. Its description still says “A clone of Weizenbaum's DOCTOR script with reasoning traces and academic references.” Ask TJ where the instruction is, then add the link there, in that repository's own session.
+
+## After that
+
+- Refresh the gallery description in `aroughidea-platform` to match the rebuild: the 1966 DOCTOR script running in the browser, explaining the rule behind each reply.
+- If the page gets embedded in an A Rough Idea host, check it inside that host. The [README](README.md) shows the iframe setup. Measure the room left for the transcript and composer while the host's own navigation shows.
+- Optional tidy-up: the merged branches `docs/eliza-rebuild-plan`, `update/neutral-eliza-example` and `remove-zerowidth` still exist locally and on GitHub, along with `ccr-d0e52714-6x32qi`.
+
+## Blocked or waiting
+
+- The explorables link waits on TJ saying where that instruction is.
+
+## Open questions
+
+- Where is the explorables instruction that mentions ELIZA?
 
 ## Checks for the standalone page and embed
 
@@ -53,7 +57,7 @@ TJ approved using the January 1966 appendix with a browser interpreter. [Anthony
 
 ## Project history
 
-The page began on 1 March 2025 as a course demo for Union College’s History and Future of Technology Innovation in the Bay Area (Winter 2025). A ZeroWidth agent supplied the replies. The March Google Doc contains one response with reasoning and references to Weizenbaum (1976), Turkle (2011) and Carr (2010). Neither its revisions nor the course materials yielded the agent instructions or knowledge base. The published script stands on its own. Drive also has 21 February 2025 exhibit photos of the transcript, Norbert Landsteiner’s implementation and a Weizenbaum quote. The couch favicon came from PR #3.
+The page began on 1 March 2025 as a course demo for Union College’s History and Future of Technology Innovation in the Bay Area (Winter 2025). A ZeroWidth agent supplied the replies. The March Google Doc contains one response with reasoning and references to Weizenbaum (1976), Turkle (2011) and Carr (2010). Neither its revisions nor the course materials yielded the agent instructions or knowledge base. The published script stands on its own. Drive also has 21 February 2025 exhibit photos of the transcript, Norbert Landsteiner’s implementation and a Weizenbaum quote. The couch favicon came from PR #3. ZeroWidth came out in [PR #4](https://github.com/tj60647/eliza-recreation/pull/4); the repo and Vercel project were renamed `eliza-recreation` on 2026-12-02; the rebuild merged in [PR #5](https://github.com/tj60647/eliza-recreation/pull/5) on 2026-12-18. TJ shared the MDes Thesis Season exhibition planner as the reference for the folding panes.
 
 ### In TJ’s words (2026-12-02)
 
