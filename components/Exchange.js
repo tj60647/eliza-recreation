@@ -2,6 +2,8 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { createSession } from "../lib/eliza.mjs";
 import { explain, references } from "../lib/notes.mjs";
 
+const alternatePrompt = "Computers make me happy.";
+
 function Highlight({ input, trace }) {
   const { start, end } = trace.selected ?? {};
   if (start === undefined) return input;
@@ -91,8 +93,8 @@ export default function Exchange({ turn, openingScript, showScript }) {
 
   // Run the substitution as a separate first turn. The reader's conversation
   // keeps its own memory, next reply and any text still in the composer.
-  function changeSubject() {
-    setVariation(variation ? null : createSession(openingScript).respond("Chairs are all alike."));
+  function toggleVariation() {
+    setVariation(variation ? null : createSession(openingScript).respond(alternatePrompt));
   }
 
   const exchange = variation ?? turn;
@@ -106,11 +108,11 @@ export default function Exchange({ turn, openingScript, showScript }) {
           <summary>Reasoning</summary>
           <div className="annotation">
             <p>{explain(exchange)}{openingScript && (variation
-              ? " The subject changed. Why does the same question still make sense?"
-              : " Would it ask the same thing about furniture?")}</p>
+              ? " The question stayed the same. Only “Computers” mattered to this rule."
+              : " Would the question change if you replaced “nervous” with “happy”?")}</p>
             {openingScript && (
-              <button className="variation" type="button" onClick={changeSubject}>
-                {variation ? "Restore the original line" : "Try “Chairs are all alike.”"}
+              <button className="variation" type="button" onClick={toggleVariation}>
+                {variation ? "Restore the original line" : `Try “${alternatePrompt}”`}
               </button>
             )}
             <RuleDetails trace={trace} onToggle={showNote} showScript={showScript} />

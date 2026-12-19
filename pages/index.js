@@ -9,7 +9,7 @@ import ScriptPane, { replyLine } from "../components/ScriptPane";
 import { parseScript } from "../lib/script.mjs";
 import { createSession } from "../lib/eliza.mjs";
 
-const examples = ["They always interrupt me.", "I remember my first day.", "Computers make me nervous."];
+const openingPrompt = "Computers make me nervous.";
 
 export function getStaticProps() {
   const source = readFileSync(join(process.cwd(), "public", "DOCTOR.txt"), "utf8");
@@ -94,10 +94,11 @@ export default function Home({ source }) {
   const [script] = useState(() => parseScript(source));
   const [{ session, opening }, setConversation] = useState(() => {
     const session = createSession(script);
-    return { session, opening: session.respond("Men are all alike.") };
+    return { session, opening: session.respond(openingPrompt) };
   });
   const [turns, setTurns] = useState([opening]);
-  const [showNotes, setShowNotes] = useState(true);
+  const [showNotes, setShowNotes] = useState(false);
+  const examples = [opening ? "Men are all alike." : openingPrompt, "They always interrupt me.", "I remember my first day."];
   const transcript = useRef(null);
   const input = useRef(null);
   const [introOpen, setIntroOpen] = useState(true);

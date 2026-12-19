@@ -50,7 +50,19 @@ async function checkNotesSwitch(page) {
   const setting = page.getByRole("switch", { name: "Show reasoning and references" });
   const input = page.locator("#message");
   const notes = page.locator(".notes");
+  const prompt = page.locator("article .human p").first();
+  const response = page.locator("article samp").first();
+  assert.equal(await setting.isChecked(), false);
+  assert.equal(await notes.first().isVisible(), false);
+  assert.equal(await prompt.textContent(), "Computers make me nervous.");
+  assert.equal(await response.textContent(), "DO COMPUTERS WORRY YOU");
+  await setting.click();
   assert.equal(await setting.isChecked(), true);
+  await page.getByRole("button", { name: "Try “Computers make me happy.”" }).click();
+  assert.equal(await prompt.textContent(), "Computers make me happy.");
+  assert.equal(await response.textContent(), "DO COMPUTERS WORRY YOU");
+  await page.getByRole("button", { name: "Restore the original line" }).click();
+  assert.equal(await prompt.textContent(), "Computers make me nervous.");
   await page.locator(".references > summary").first().click();
   await input.fill("I remember my first day.");
   await page.locator("#show-notes-label").click();
@@ -64,13 +76,16 @@ async function checkNotesSwitch(page) {
   assert.equal(await page.locator(".references ol").first().isVisible(), true);
   assert.equal(await notes.last().isVisible(), true);
   await page.setViewportSize({ width: 320, height: 568 });
-  await setting.click();
   await page.locator("#restart").click();
-  assert.equal(await setting.isChecked(), false);
+  assert.equal(await setting.isChecked(), true);
   assert.equal(await page.locator("article").count(), 0);
+  await page.locator("#sample-picker").selectOption({ label: "Computers make me nervous." });
+  assert.equal(await input.inputValue(), "Computers make me nervous.");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.reload();
+  assert.equal(await setting.isChecked(), false);
+  assert.equal(await notes.first().isVisible(), false);
   console.log("Reasoning and references switch passed");
 }
 
@@ -120,7 +135,7 @@ async function checkScript(page) {
   assert.ok(await foldScript.locator("svg:last-child").isVisible());
   const file = readFileSync(new URL("../public/DOCTOR.txt", import.meta.url), "utf8");
   assert.equal((await page.locator("#doctor-script pre").textContent()).trimEnd(), file.trimEnd());
-  assert.equal((await current.textContent()).trim(), "(IN WHAT WAY)");
+  assert.equal((await current.textContent()).trim(), "(DO COMPUTERS WORRY YOU)");
   await page.getByLabel("Jump to a rule").selectOption({ label: "ALIKE" });
   assert.match(await current.textContent(), /ALIKE 10/);
   const combined = await chat.boundingBox();
@@ -151,6 +166,7 @@ async function checkScript(page) {
   await page.locator('#doctor-script [aria-current][data-number="54"]').waitFor();
   assert.match(await current.textContent(), /DO YOU OFTEN THINK OF 4/);
   await foldScript.click();
+  await page.getByRole("switch", { name: "Show reasoning and references" }).click();
   await page.locator(".reasoning > summary").last().click();
   await page.locator(".trace > summary").last().click();
   await page.getByRole("button", { name: "View line 52", exact: true }).click();
