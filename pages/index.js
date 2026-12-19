@@ -4,7 +4,7 @@ import Head from "next/head";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import Exchange, { Reply } from "../components/Exchange";
-import PanelIcon from "../components/PanelIcon";
+import Fold from "../components/Fold";
 import ScriptPane, { replyLine } from "../components/ScriptPane";
 import { parseScript } from "../lib/script.mjs";
 import { createSession } from "../lib/eliza.mjs";
@@ -47,7 +47,7 @@ function ThemeButton() {
   );
 }
 
-function Header({ panelButtons, showScript }) {
+function Header({ showScript }) {
   const about = useRef(null);
   const aboutButton = useRef(null);
   return (
@@ -64,7 +64,6 @@ function Header({ panelButtons, showScript }) {
       <span className="ds-crumb-sep" aria-hidden="true">/</span>
       <span className="ds-crumb" aria-current="page">ELIZA</span>
       <div className="ds-tools">
-        {panelButtons}
         <button ref={aboutButton} className="ds-button ds-button--ghost" type="button" aria-label="About ELIZA" onClick={() => about.current.showModal()}>
           About<span> ELIZA</span>
         </button>
@@ -160,26 +159,15 @@ export default function Home({ source }) {
     }
   }
 
-  const introButton = (
-    <button type="button" className="ds-button intro-toggle" aria-expanded={introOpen}
-      aria-controls="introduction-content" aria-label={introOpen ? "Hide introduction" : "View introduction"}
-      title={introOpen ? "Hide introduction" : "View introduction"}
-      onClick={() => setIntroOpen(open => !open)}>
-      <PanelIcon side="left" open={introOpen} />
-      <span>{introOpen ? "Hide" : "View"} introduction</span>
-    </button>
+  const introFold = (
+    <Fold side="left" open={introOpen} controls="introduction-content" label="introduction"
+      onClick={() => setIntroOpen(open => !open)}>ELIZA</Fold>
   );
-
-  const panelButtons = (
-    <>
-      {introButton}
-      <button type="button" className="ds-button script-toggle" aria-expanded={scriptOpen}
-        aria-controls={view ? "doctor-script" : undefined}
-        onClick={event => scriptOpen ? hideScript() : showScript(event.currentTarget)}>
-        <PanelIcon side="right" open={scriptOpen} />
-        {scriptOpen ? "Hide" : "View"} DOCTOR script
-      </button>
-    </>
+  const scriptFold = (
+    <Fold side="right" open={scriptOpen} controls={view ? "doctor-script" : undefined} label="DOCTOR script"
+      onClick={event => scriptOpen ? hideScript() : showScript(event.currentTarget)}>
+      <span className="full-name">DOCTOR script</span><span className="short-name">Script</span>
+    </Fold>
   );
 
   return (
@@ -190,10 +178,10 @@ export default function Home({ source }) {
         <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
       </Head>
       <Script src="https://design-system.aroughidea.com/v2/split.js" />
-      <Header panelButtons={panelButtons} showScript={showScript} />
+      <Header showScript={showScript} />
       <main className="ds-split" data-intro={introOpen ? "open" : "folded"}>
         <aside id="introduction" className="ds-dock" aria-label="About the program">
-          <div className="intro-heading"><h1>ELIZA</h1>{introButton}</div>
+          <div className="intro-heading"><h1>ELIZA</h1>{introFold}</div>
           <div id="introduction-content" hidden={!introOpen}>
             <p>In 1966, Joseph Weizenbaum described a program that could play the part of a therapist. Which of your words does it actually use?</p>
             <img className="terminal" src="/terminal.svg" alt="Illustration of a printing terminal" width="340" height="224" />
@@ -206,6 +194,7 @@ export default function Home({ source }) {
         <div role="separator" tabIndex={0} aria-label="Width of introduction" aria-controls="introduction"
           aria-orientation="vertical" aria-valuemin="20" aria-valuemax="45" aria-valuenow="26" />
         <div className="workspace">
+          {introFold}
           <section className="chat ds-chat" aria-labelledby="heading">
             <div className="chat-head">
               <h2 id="heading">Conversation</h2>
@@ -213,6 +202,7 @@ export default function Home({ source }) {
                 <option value="">Try a line</option>
                 {examples.map(line => <option key={line} value={line}>{line}</option>)}
               </select>
+              {scriptFold}
               <div className="chat-actions">
                 <div className="notes-setting">
                   <button id="show-notes" className="ds-switch" type="button" role="switch"
@@ -241,12 +231,12 @@ export default function Home({ source }) {
               </div>
             </form>
           </section>
-          {view && <ScriptPane source={source} script={script} open={scriptOpen} view={view} close={hideScript} />}
+          {scriptFold}
+          {view && <ScriptPane source={source} script={script} open={scriptOpen} view={view}
+            close={hideScript} fold={scriptFold} />}
         </div>
       </main>
       <footer className="ds-statusbar">
-        {panelButtons}
-        <a href="/DOCTOR.txt" target="_blank" rel="noreferrer">DOCTOR script (plain text) ↗</a>
         <p>Your words stay in this tab.</p>
       </footer>
     </>

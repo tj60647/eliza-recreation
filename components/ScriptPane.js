@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import PanelIcon from "./PanelIcon";
 
 // Use the same one-based coordinates as the interpreter and the transcription.
 export function replyLine(trace) {
@@ -7,7 +6,7 @@ export function replyLine(trace) {
   return trace?.recalled?.line ?? last?.templateLine ?? last?.line ?? 1;
 }
 
-export default function ScriptPane({ source, script, open, view, close }) {
+export default function ScriptPane({ source, script, open, view, close, fold }) {
   const [selection, select] = useState(view);
   const active = useRef(null);
   const listing = useRef(null);
@@ -34,9 +33,7 @@ export default function ScriptPane({ source, script, open, view, close }) {
       onKeyDown={event => { if (event.key === "Escape") close(); }}>
       <div className="ds-drawer-head">
         <h2 id="script-heading">DOCTOR script</h2>
-        <button type="button" className="ds-icon-button" onClick={close} aria-label="Close script" title="Hide DOCTOR script">
-          <PanelIcon side="right" open />
-        </button>
+        {fold}
       </div>
       <div className="script-tools">
         <select aria-label="Jump to a rule" value="" onChange={event => select({ line: Number(event.target.value) })}>

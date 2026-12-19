@@ -8,9 +8,9 @@ Updated 2026-12-18
 
 The branch runs [the published DOCTOR script](public/DOCTOR.txt) in the browser. The [interpreter](lib/eliza.mjs) records the rules behind each reply. The conversation stays in tab memory. The old proxy, user and session identifiers, configuration file and unused dependencies are gone from this branch. No keys are needed. No changes have been made to the host platform.
 
-TJ’s layout review on 2026-12-18 led to a full-window v2 workbench. Keep the large ELIZA title, drawing and examples on the left. The divider can be dragged or moved with the keyboard. The transcript scrolls independently, leaving the composer and **View DOCTOR script** visible. The script can sit beside the conversation or take its place in a narrow pane.
+TJ’s layout review on 2026-12-18 led to a full-window v2 workbench. Keep the large ELIZA title, drawing and examples on the left. The divider can be dragged or moved with the keyboard. The transcript scrolls independently, leaving the composer visible. The script can sit beside the conversation or take its place in a narrow pane.
 
-TJ specified independent folds for the introduction on the left and DOCTOR source on the right. The introduction starts open and the script folded. Folding both gives the conversation the full width. The sample prompts stay available under **Try a line**. Those three examples were written for this demo. The opening exchange comes from the 1966 paper.
+TJ wants small arrows right where each pane folds. The introduction starts open on the left and the script folded on the right. An arrow on each divider folds that pane. A labeled arrow on the outside edge brings it back. On narrow screens the arrows sit next to the headings. Folding both gives the conversation the full width. The sample prompts stay available under **Try a line**. Those three examples were written for this demo. The opening exchange comes from the 1966 paper.
 
 **Show reasoning and references** beside **Start over** switches the annotations and keyword highlighting on or off for the whole conversation, including future replies. It starts on. Turning it back on restores individual folds. Starting over keeps the setting and reloading resets it.
 
@@ -23,7 +23,7 @@ Review the [PR preview](https://github.com/tj60647/eliza-recreation/pull/5) and 
 1. Try “Chairs are all alike.” under the opening reply. Both sentences run as first turns. The same ALIKE rule leads to DIT and “IN WHAT WAY”. Type the line into the conversation instead to get the next question.
 2. Send “I remember my first day.” Open **Reasoning**, **Rule details** and **References** to see why REMEMBER won, which words changed and the matching script lines.
 3. Choose **Start over**. Send “My bicycle.”, “Clouds.” and “Rain.” The third reply recalls a line saved on the first turn. Reload to restore the published opening.
-4. Click **View DOCTOR script** beside **About ELIZA** in the top bar. The same action is in the About dialog. In an iframe it sits at the bottom left. Try **Jump to a rule**, a **View line** button in the rule details, and the plain-text file. On a wide screen, leave the script open and send a line to follow the next reply.
+4. Click the **DOCTOR script** arrow at the right edge or beside the conversation heading. Try **Jump to a rule**, a **View line** button in the rule details, and **Plain text** inside the script pane. On a wide screen, leave the script open and send a line to follow the next reply.
 5. Resize the introduction, jump to a rule, then fold each pane and open it again. The divider, script selection and draft should be where you left them. On a phone, the introduction folds using the button beside ELIZA.
 6. Turn **Show reasoning and references** off, send a line, then turn it on again. Both replies should have annotations and any previously opened references should still be open.
 
@@ -35,7 +35,7 @@ On 2026-12-18 TJ asked for a small pedagogical explorable that works in A Rough 
 2. **Reasoning** explains the actual rule and invites a change of wording. Expand **Rule details** to inspect keyword priorities, substitutions, patterns, reply selection, redirects and memory.
 3. **References** links to Weizenbaum’s paper and the lines used on that turn.
 
-The first explanation opens when there is room. Later explanations and all references start folded. TJ found the historical note when looking for the script, so the top bar now gives the script its own button. The standalone footer opens the plain-text file directly. An iframe hides the site header. The drawing is an illustration of a printing terminal. [Weizenbaum’s paper](https://courses.cs.umbc.edu/331/papers/eliza.january1966.html) describes a remotely connected typewriter.
+The first explanation opens when there is room. Later explanations and all references start folded. **About ELIZA** also offers a direct way into the script. The footer carries only the privacy note. An iframe hides the site header. The drawing is an illustration of a printing terminal. [Weizenbaum’s paper](https://courses.cs.umbc.edu/331/papers/eliza.january1966.html) describes a remotely connected typewriter.
 
 ## Historical target and checks
 

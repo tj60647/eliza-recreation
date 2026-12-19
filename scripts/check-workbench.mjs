@@ -74,6 +74,7 @@ async function checkNotesSwitch(page) {
 }
 
 async function checkScript(page) {
+  assert.equal(await page.locator(".ds-topbar .fold, .ds-statusbar .fold, .ds-statusbar a").count(), 0);
   const divider = page.getByRole("separator");
   const intro = page.locator("#introduction");
   const before = await intro.boundingBox();
@@ -84,7 +85,11 @@ async function checkScript(page) {
   const foldIntro = page.getByRole("button", { name: "Hide introduction" });
   const restoreIntro = page.getByRole("button", { name: "View introduction" });
   const chat = page.locator(".chat");
+  const leftArrow = await foldIntro.boundingBox();
+  const seam = await divider.boundingBox();
+  assert.ok(Math.abs(leftArrow.x + leftArrow.width / 2 - seam.x - seam.width / 2) < 1);
   await foldIntro.click();
+  assert.equal((await restoreIntro.boundingBox()).x, 0);
   assert.equal(await divider.isVisible(), false);
   assert.equal((await chat.boundingBox()).width, page.viewportSize().width);
   assert.equal(await page.locator("#sample-picker").isVisible(), true);
@@ -93,10 +98,16 @@ async function checkScript(page) {
   await divider.press("ArrowLeft");
 
   const input = page.locator("#message");
-  const toggle = page.locator(".ds-topbar .ds-tools").getByRole("button", { name: "View DOCTOR script" });
+  const toggle = page.getByRole("button", { name: "View DOCTOR script" });
+  const edge = await toggle.boundingBox();
+  assert.equal(edge.x + edge.width, page.viewportSize().width);
   const current = page.locator("#doctor-script [aria-current]");
   await input.fill("An unfinished line");
   await toggle.click();
+  const foldScript = page.getByRole("button", { name: "Hide DOCTOR script" });
+  const rightArrow = await foldScript.boundingBox();
+  const sourcePane = await page.locator("#doctor-script").boundingBox();
+  assert.ok(Math.abs(rightArrow.x + rightArrow.width / 2 - sourcePane.x) < 1);
   const file = readFileSync(new URL("../public/DOCTOR.txt", import.meta.url), "utf8");
   assert.equal((await page.locator("#doctor-script pre").textContent()).trimEnd(), file.trimEnd());
   assert.equal((await current.textContent()).trim(), "(IN WHAT WAY)");
@@ -108,7 +119,7 @@ async function checkScript(page) {
   assert.equal(await current.isVisible(), true);
   const listing = page.locator("#doctor-script pre");
   const scroll = await listing.evaluate(element => (element.scrollTop = 275));
-  await page.getByRole("button", { name: "Hide DOCTOR script" }).click();
+  await foldScript.click();
   assert.equal((await chat.boundingBox()).width, page.viewportSize().width);
   await toggle.click();
   assert.equal(await listing.evaluate(element => element.scrollTop), scroll);
@@ -129,7 +140,7 @@ async function checkScript(page) {
   await input.press("Enter");
   await page.locator('#doctor-script [aria-current][data-number="54"]').waitFor();
   assert.match(await current.textContent(), /DO YOU OFTEN THINK OF 4/);
-  await page.getByRole("button", { name: "Close script" }).click();
+  await foldScript.click();
   await page.locator(".reasoning > summary").last().click();
   await page.locator(".trace > summary").last().click();
   await page.getByRole("button", { name: "View line 52", exact: true }).click();
