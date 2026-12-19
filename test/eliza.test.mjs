@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createSession, memoryChoice } from "../lib/eliza.mjs";
-import { explain, references } from "../lib/notes.mjs";
+import { explain, reasoning, references } from "../lib/notes.mjs";
 import { parseScript } from "../lib/script.mjs";
 
 const source = readFileSync(new URL("../public/DOCTOR.txt", import.meta.url), "utf8");
@@ -26,7 +26,7 @@ test("Weizenbaum's full 1966 conversation, including recall of turn 3 on turn 15
     const result = session.respond(input);
     assert.equal(result.response, expected, input);
     assert.ok(explain(result).length > 0);
-    assert.ok(references(result.trace).length >= 2);
+    assert.ok(references(result.trace).length >= 1);
     return result;
   });
   assert.equal(turns.length, 15);
@@ -47,7 +47,7 @@ test("the first clause with keywords wins, then priority and pronoun changes app
   assert.equal(result.response, "DO YOU OFTEN THINK OF YOUR FIRST DAY");
   assert.ok(!result.trace.stored);
   assert.match(explain(result), /“my”/);
-  assert.match(references(result.trace)[1][0], /#L52-L54$/);
+  assert.match(references(result.trace)[0][0], /#L52-L54$/);
 });
 
 test("a redirect shares a reply cycle across different keywords within one session", () => {
@@ -116,4 +116,28 @@ test("the published COMPUTERS alias takes priority, even over ALIKE", () => {
   assert.equal(result.response, "DO COMPUTERS WORRY YOU");
   assert.deepEqual(result.trace.steps.map(step => step.key), ["COMPUTERS", "COMPUTER"]);
   assert.equal(result.trace.selected.rank, 50);
+});
+
+test("reasoning follows the recorded steps and explains each idea once per conversation", () => {
+  const session = createSession(script);
+  const done = [];
+  const say = text => {
+    const turn = session.respond(text);
+    const notes = reasoning(turn, done.slice());
+    done.push(turn);
+    return notes.join(" ");
+  };
+  const first = say("I am sad.");
+  assert.match(first, /2nd fits: “… YOU ARE … \(SAD, UNHAPPY, DEPRESSED or SICK\) …”/);
+  assert.match(first, /used in turn\. This is reply 1; the next time it fits, ELIZA gives reply 2\./);
+  assert.match(first, /swaps first and second person/);
+  assert.match(first, /5 is “SAD”\. A number copies/);
+  const second = say("I am sad.");
+  assert.match(second, /This is reply 2 of 4; next time, reply 3\./);
+  assert.doesNotMatch(second, /used in turn|swaps first and second person|A number copies/);
+  const computers = say("Computers make me nervous.");
+  assert.match(computers, /COMPUTERS rule has no replies of its own\. It sends ELIZA to COMPUTER\./);
+  assert.match(computers, /“machines” to the same list/);
+  assert.doesNotMatch(say("You are a machine."), /“machines” to the same list/);
+  assert.ok(!references(fresh("I am sad.").trace).some(([href]) => href.includes("eliza.january1966")));
 });
