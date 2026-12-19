@@ -98,6 +98,7 @@ export default function Home({ source }) {
     return { session, opening: session.respond("Men are all alike.") };
   });
   const [turns, setTurns] = useState([opening]);
+  const [showNotes, setShowNotes] = useState(true);
   const transcript = useRef(null);
   const input = useRef(null);
   const [introOpen, setIntroOpen] = useState(true);
@@ -148,6 +149,15 @@ export default function Home({ source }) {
     setTurns([]);
     if (view) setView({ line: 1, follow: scriptOpen });
     tryLine("");
+  }
+
+  function toggleNotes() {
+    const log = transcript.current;
+    const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 1;
+    setShowNotes(shown => !shown);
+    if (atEnd && turns.length > 1) {
+      requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+    }
   }
 
   const introButton = (
@@ -203,14 +213,21 @@ export default function Home({ source }) {
                 <option value="">Try a line</option>
                 {examples.map(line => <option key={line} value={line}>{line}</option>)}
               </select>
-              <button className="ds-button ds-button--ghost" id="restart" type="button" onClick={restart}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7" /></svg>
-                Start over
-              </button>
+              <div className="chat-actions">
+                <div className="notes-setting">
+                  <button id="show-notes" className="ds-switch" type="button" role="switch"
+                    aria-checked={showNotes} aria-labelledby="show-notes-label" onClick={toggleNotes} />
+                  <label id="show-notes-label" htmlFor="show-notes">Show reasoning and references</label>
+                </div>
+                <button className="ds-button ds-button--ghost" id="restart" type="button" onClick={restart}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7" /></svg>
+                  Start over
+                </button>
+              </div>
             </div>
             <div ref={transcript} id="transcript" className="ds-chat-log" role="log" aria-label="Conversation with ELIZA" aria-live="polite" tabIndex="0">
               <Reply>{script.greeting}</Reply>
-              <div id="turns">
+              <div id="turns" data-show-notes={showNotes}>
                 {turns.map(turn => <Exchange key={turn.trace.turn} turn={turn} openingScript={turn === opening ? script : null} showScript={showScript} />)}
               </div>
             </div>

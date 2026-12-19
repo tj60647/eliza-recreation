@@ -155,12 +155,31 @@ main[data-intro="folded"] #sample-picker { display: block; }
 
 .chat-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: var(--ds-space-2);
+  gap: var(--ds-space-1) var(--ds-space-2);
   padding-bottom: var(--ds-space-4);
   border-bottom: var(--ds-line-strong) solid var(--ds-ink);
 }
+
+.chat-actions, .notes-setting {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+.chat-actions {
+  min-width: 0;
+  margin-left: auto;
+  gap: var(--ds-space-4);
+}
+.notes-setting {
+  font-size: var(--ds-type-ui);
+  line-height: var(--ds-leading-ui);
+  text-wrap: balance;
+}
+.notes-setting .ds-switch, #restart { flex: none; }
+.notes-setting label { cursor: pointer; }
 
 h2 { letter-spacing: -0.025em; }
 #restart { padding-inline: var(--ds-space-2); }
@@ -192,7 +211,8 @@ article {
 .human span { color: var(--ds-text-2); }
 samp { font-weight: var(--ds-weight-medium); font-size: 0.9em; }
 mark { color: inherit; background: none; }
-article:has(.reasoning[open]) mark {
+#turns[data-show-notes="false"] .notes { display: none; }
+#turns[data-show-notes="true"] article:has(.reasoning[open]) mark {
   background: var(--ds-band);
   box-shadow: var(--ds-line-strong) 0 var(--ds-band), calc(-1 * var(--ds-line-strong)) 0 var(--ds-band);
   font-weight: var(--ds-weight-medium);
@@ -428,7 +448,12 @@ html:not(.embedded) .ds-statusbar button, .embedded .ds-statusbar a { display: n
   .embedded .chat-head h2::before { content: "ELIZA / "; }
 }
 
-@media (max-height: 480px) {
+@media (min-width: 540px) and (max-width: 700px) {
+  .notes-setting label { max-width: calc(var(--ds-space-9) + var(--ds-space-3)); }
+  .chat-actions { gap: var(--ds-space-2); }
+}
+
+@media (max-height: 480px), (max-width: 460px) and (max-height: 900px) {
   .chat-head { padding-bottom: var(--ds-space-1); }
   .line, #transcript > .line { padding-top: var(--ds-space-2); }
   #transcript > .line { padding-bottom: var(--ds-space-2); }
@@ -437,7 +462,8 @@ html:not(.embedded) .ds-statusbar button, .embedded .ds-statusbar a { display: n
 }
 
 @media (max-width: 460px) {
-  .chat-head { gap: var(--ds-space-1); }
+  .chat-head { gap: 0 var(--ds-space-1); }
+  .chat-actions { gap: var(--ds-space-2); }
   #sample-picker { width: calc(var(--ds-space-8) + var(--ds-space-5)); }
   .embedded .chat-head h2::before { content: none; }
 }

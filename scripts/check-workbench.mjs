@@ -45,6 +45,34 @@ async function checkEliza(page) {
   assert.equal(geometry.introOverflow, 0);
 }
 
+async function checkNotesSwitch(page) {
+  const setting = page.getByRole("switch", { name: "Show reasoning and references" });
+  const input = page.locator("#message");
+  const notes = page.locator(".notes");
+  assert.equal(await setting.isChecked(), true);
+  await page.locator(".references > summary").first().click();
+  await input.fill("I remember my first day.");
+  await page.locator("#show-notes-label").click();
+  assert.equal(await setting.isChecked(), false);
+  assert.equal(await notes.first().isVisible(), false);
+  assert.equal(await input.inputValue(), "I remember my first day.");
+  await input.press("Enter");
+  assert.equal(await page.locator("article samp").last().textContent(), "DO YOU OFTEN THINK OF YOUR FIRST DAY");
+  assert.equal(await notes.last().isVisible(), false);
+  await setting.press("Space");
+  assert.equal(await page.locator(".references ol").first().isVisible(), true);
+  assert.equal(await notes.last().isVisible(), true);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await setting.click();
+  await page.locator("#restart").click();
+  assert.equal(await setting.isChecked(), false);
+  assert.equal(await page.locator("article").count(), 0);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.reload();
+  console.log("Reasoning and references switch passed");
+}
+
 async function checkScript(page) {
   const divider = page.getByRole("separator");
   const intro = page.locator("#introduction");
@@ -140,7 +168,10 @@ try {
     await checkFrame(page, width, height);
     if (app) await checkEliza(page);
   }
-  if (app) await checkScript(page);
+  if (app) {
+    await checkNotesSwitch(page);
+    await checkScript(page);
+  }
 } finally {
   await browser?.close();
   server?.close();
