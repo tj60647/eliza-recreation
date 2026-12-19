@@ -4,9 +4,9 @@ Updated 2026-12-18
 
 ## Where it stands
 
-[PR #5](https://github.com/tj60647/eliza-recreation/pull/5) on `docs/eliza-rebuild-plan` replaces the placeholder with the working explorable at `/`. The PR is open for TJ to review. Leave it unmerged. The working page replaces the earlier five-rule mock-up at `/mockup.html`. Use the preview linked in the PR or run `npm run dev` and visit [localhost:3000](http://localhost:3000/).
+TJ approved [PR #5](https://github.com/tj60647/eliza-recreation/pull/5) for merge on 2026-12-18. It replaces the placeholder and earlier five-rule mock-up with the [ELIZA explorable](https://eliza.aroughidea.com/) at `/`. To work locally, run `npm run dev` and visit [localhost:3000](http://localhost:3000/).
 
-The branch runs [the published DOCTOR script](public/DOCTOR.txt) in the browser. The [interpreter](lib/eliza.mjs) records the rules behind each reply. The conversation stays in tab memory. The old proxy, user and session identifiers, configuration file and unused dependencies are gone from this branch. No keys are needed. No changes have been made to the host platform.
+The page runs [the published DOCTOR script](public/DOCTOR.txt) in the browser. The [interpreter](lib/eliza.mjs) records the rules behind each reply. The conversation stays in tab memory. The old proxy, user and session identifiers, configuration file and unused dependencies are gone. No keys are needed.
 
 TJ’s layout review on 2026-12-18 led to a full-window v2 workbench. Keep the large ELIZA title, drawing and examples on the left. The divider can be dragged or moved with the keyboard. The transcript scrolls independently, leaving the composer visible. The script can sit beside the conversation or take its place in a narrow pane.
 
@@ -16,11 +16,13 @@ TJ chose “Computers make me nervous.” as the opening example. It was written
 
 **Show reasoning and references** beside **Start over** starts off. It switches annotations and keyword highlighting on or off for the whole conversation, including future replies. Turning it back on restores individual folds. Starting over keeps the setting and reloading resets it.
 
-[Production](https://eliza.aroughidea.com/) still runs `main` at `0f27c46` from [PR #4](https://github.com/tj60647/eliza-recreation/pull/4). Its greeting claims DOCTOR is running, but the proxy returns a fixed rebuilding notice. Checked 2026-12-18. The repo and Vercel project were renamed `eliza-recreation` on 2026-12-02. The Vercel project has no environment variables and its only configured custom domain is `eliza.aroughidea.com`.
+Vercel deploys `main` to [eliza.aroughidea.com](https://eliza.aroughidea.com/). The repo and Vercel project were renamed `eliza-recreation` on 2026-12-02. The fixed rebuilding notice belonged to [PR #4](https://github.com/tj60647/eliza-recreation/pull/4).
 
 ## Next step
 
-Review the [PR preview](https://github.com/tj60647/eliza-recreation/pull/5) and its two folding panes with TJ from `F:\repos\eliza-recreation\`. TJ owns the merge decision. After approval and a merge, check the production page and the embed in the intended host. The host integration is still ahead.
+Integrate the production page into A Rough Idea Explorables and verify it within the host. PR #5 only changes the ELIZA repo. The [README](README.md) shows the iframe setup. Check the space available for the transcript and composer with the host’s own navigation visible.
+
+## Checks for the standalone page and embed
 
 1. Turn on **Show reasoning and references**. Under **Reasoning**, try “Computers make me happy.” Both sentences run as first turns. The COMPUTERS keyword leads to COMPUTER and the same question. Send the line in the conversation to get the next question.
 2. Send “I remember my first day.” Open **Reasoning**, **Rule details** and **References** to see why REMEMBER won, which words changed and the matching script lines.
