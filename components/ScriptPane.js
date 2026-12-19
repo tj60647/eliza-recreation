@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
+import Fold from "./Fold";
 
 // Use the same one-based coordinates as the interpreter and the transcription.
 export function replyLine(trace) {
@@ -6,7 +7,7 @@ export function replyLine(trace) {
   return trace?.recalled?.line ?? last?.templateLine ?? last?.line ?? 1;
 }
 
-export default function ScriptPane({ source, script, open, selection, select, close, fold }) {
+export default function ScriptPane({ source, script, open, selection, select, close }) {
   const active = useRef(null);
   const listing = useRef(null);
   const lastShown = useRef(null);
@@ -31,7 +32,7 @@ export default function ScriptPane({ source, script, open, selection, select, cl
       onKeyDown={event => { if (event.key === "Escape") close(); }}>
       <div className="ds-drawer-head">
         <h2 id="script-heading">DOCTOR script</h2>
-        {fold}
+        <Fold side="right" open controls="doctor-script" label="DOCTOR script" onClick={close} />
       </div>
       <div className="script-tools">
         <select aria-label="Jump to a rule" value="" onChange={event => select({ line: Number(event.target.value) })}>

@@ -10,7 +10,7 @@ The branch runs [the published DOCTOR script](public/DOCTOR.txt) in the browser.
 
 TJ’s layout review on 2026-12-18 led to a full-window v2 workbench. Keep the large ELIZA title, drawing and examples on the left. The divider can be dragged or moved with the keyboard. The transcript scrolls independently, leaving the composer visible. The script can sit beside the conversation or take its place in a narrow pane.
 
-TJ wants small arrows right where each pane folds. The introduction starts open on the left and the script folded on the right. An arrow on each divider folds that pane. A labeled arrow on the outside edge brings it back. On narrow screens the arrows sit next to the headings. Folding both gives the conversation the full width. The sample prompts stay available under **Try a line**. Those three examples were written for this demo. The opening exchange comes from the 1966 paper.
+TJ shared the MDes Thesis Season exhibition planner as the reference for folding panes. Use **‹ Fold** in the ELIZA heading and **Fold ›** in the DOCTOR script heading. Each folded pane leaves a thin, labeled strip that opens it again. The introduction starts open and the script starts folded. On phones, the controls stay in the headings and the introduction folds upward. The sample prompts stay available under **Try a line**. Those three examples were written for this demo. The opening exchange comes from the 1966 paper.
 
 **Show reasoning and references** beside **Start over** switches the annotations and keyword highlighting on or off for the whole conversation, including future replies. It starts on. Turning it back on restores individual folds. Starting over keeps the setting and reloading resets it.
 
@@ -23,8 +23,8 @@ Review the [PR preview](https://github.com/tj60647/eliza-recreation/pull/5) and 
 1. Try “Chairs are all alike.” under the opening reply. Both sentences run as first turns. The same ALIKE rule leads to DIT and “IN WHAT WAY”. Type the line into the conversation instead to get the next question.
 2. Send “I remember my first day.” Open **Reasoning**, **Rule details** and **References** to see why REMEMBER won, which words changed and the matching script lines.
 3. Choose **Start over**. Send “My bicycle.”, “Clouds.” and “Rain.” The third reply recalls a line saved on the first turn. Reload to restore the published opening.
-4. Click the **DOCTOR script** arrow at the right edge or beside the conversation heading. Try **Jump to a rule**, a **View line** button in the rule details, and **Plain text** inside the script pane. On a wide screen, leave the script open and send a line to follow the next reply.
-5. Resize the introduction, jump to a rule, then fold each pane and open it again. The divider, script selection and draft should be where you left them. With the script folded, choose **View line** for a different rule and check that it opens on the requested line. On a phone, the arrow beside ELIZA folds the introduction.
+4. Click the **DOCTOR script** strip at the right edge or use the script control beside the conversation heading on a narrow screen. Try **Jump to a rule**, a **View line** button in the rule details, and **Plain text** inside the script pane. On a wide screen, leave the script open and send a line to follow the next reply.
+5. Resize the introduction, jump to a rule, then choose **Fold** in each heading. Click the labeled strips to reopen both panes. The divider, script selection and draft should be where you left them. With the script folded, choose **View line** for a different rule and check that it opens on the requested line.
 6. Turn **Show reasoning and references** off, send a line, then turn it on again. Both replies should have annotations and any previously opened references should still be open.
 
 ## Design decisions

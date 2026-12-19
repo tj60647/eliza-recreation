@@ -37,7 +37,8 @@ async function checkEliza(page) {
     const intro = document.querySelector("#introduction");
     return {
       margin, left: document.querySelector("h1").getBoundingClientRect().left,
-      right: innerWidth - document.querySelector(".entry").getBoundingClientRect().right,
+      right: document.querySelector(".workspace > .fold").getBoundingClientRect().left
+        - document.querySelector(".entry").getBoundingClientRect().right,
       introOverflow: intro.scrollHeight - intro.clientHeight,
     };
   });
@@ -73,6 +74,15 @@ async function checkNotesSwitch(page) {
   console.log("Reasoning and references switch passed");
 }
 
+async function checkStrip(button, name, frame) {
+  const strip = await button.boundingBox();
+  assert.equal(await button.locator("span:visible").textContent(), name);
+  assert.equal(strip.y, frame.y);
+  assert.equal(strip.height, frame.height);
+  assert.ok(strip.width >= 24 && strip.width <= 32);
+  return strip;
+}
+
 async function checkScript(page) {
   assert.equal(await page.locator(".ds-topbar .fold, .ds-statusbar .fold, .ds-statusbar a").count(), 0);
   const divider = page.getByRole("separator");
@@ -82,32 +92,32 @@ async function checkScript(page) {
   await divider.press("ArrowRight");
   const resized = await intro.boundingBox();
   assert.ok(resized.width > before.width);
-  const foldIntro = page.getByRole("button", { name: "Hide introduction" });
-  const restoreIntro = page.getByRole("button", { name: "View introduction" });
+  const foldIntro = page.getByRole("button", { name: "Fold ELIZA introduction" });
+  const restoreIntro = page.getByRole("button", { name: "Open ELIZA introduction" });
   const chat = page.locator(".chat");
-  const leftArrow = await foldIntro.boundingBox();
-  const seam = await divider.boundingBox();
-  assert.ok(Math.abs(leftArrow.x + leftArrow.width / 2 - seam.x - seam.width / 2) < 1);
+  const frame = await page.locator(".ds-split").boundingBox();
+  assert.equal(await intro.locator(".intro-heading .fold").innerText(), "Fold");
+  assert.ok(await foldIntro.locator("svg:first-child").isVisible());
+  const toggle = page.getByRole("button", { name: "Open DOCTOR script" });
+  const right = await checkStrip(toggle, "DOCTOR script", frame);
+  assert.equal(right.x + right.width, frame.width);
   await foldIntro.click();
-  assert.equal((await restoreIntro.boundingBox()).x, 0);
+  const left = await checkStrip(restoreIntro, "ELIZA", frame);
+  assert.equal(left.x, 0);
   assert.equal(await divider.isVisible(), false);
-  assert.equal((await chat.boundingBox()).width, page.viewportSize().width);
+  assert.equal((await chat.boundingBox()).width, frame.width - left.width - right.width);
   assert.equal(await page.locator("#sample-picker").isVisible(), true);
   await restoreIntro.click();
   assert.equal((await intro.boundingBox()).width, resized.width);
   await divider.press("ArrowLeft");
 
   const input = page.locator("#message");
-  const toggle = page.getByRole("button", { name: "View DOCTOR script" });
-  const edge = await toggle.boundingBox();
-  assert.equal(edge.x + edge.width, page.viewportSize().width);
   const current = page.locator("#doctor-script [aria-current]");
   await input.fill("An unfinished line");
   await toggle.click();
-  const foldScript = page.getByRole("button", { name: "Hide DOCTOR script" });
-  const rightArrow = await foldScript.boundingBox();
-  const sourcePane = await page.locator("#doctor-script").boundingBox();
-  assert.ok(Math.abs(rightArrow.x + rightArrow.width / 2 - sourcePane.x) < 1);
+  const foldScript = page.getByRole("button", { name: "Fold DOCTOR script" });
+  assert.equal(await page.locator("#doctor-script .ds-drawer-head .fold").innerText(), "Fold");
+  assert.ok(await foldScript.locator("svg:last-child").isVisible());
   const file = readFileSync(new URL("../public/DOCTOR.txt", import.meta.url), "utf8");
   assert.equal((await page.locator("#doctor-script pre").textContent()).trimEnd(), file.trimEnd());
   assert.equal((await current.textContent()).trim(), "(IN WHAT WAY)");
@@ -120,7 +130,7 @@ async function checkScript(page) {
   const listing = page.locator("#doctor-script pre");
   const scroll = await listing.evaluate(element => (element.scrollTop = 275));
   await foldScript.click();
-  assert.equal((await chat.boundingBox()).width, page.viewportSize().width);
+  assert.equal((await chat.boundingBox()).width, frame.width - left.width - right.width);
   await toggle.click();
   assert.equal(await listing.evaluate(element => element.scrollTop), scroll);
   assert.match(await current.textContent(), /ALIKE 10/);
@@ -149,13 +159,16 @@ async function checkScript(page) {
   await page.keyboard.press("Escape");
 
   await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await foldIntro.innerText(), "Fold");
   await foldIntro.click();
+  assert.equal(await restoreIntro.innerText(), "Open");
+  assert.equal(await intro.evaluate(el => el.scrollHeight - el.clientHeight), 0);
   assert.equal(await page.locator(".terminal").isVisible(), false);
   await restoreIntro.click();
   assert.equal(await page.locator(".terminal").isVisible(), true);
   await toggle.click();
   assert.equal(await input.isVisible(), false);
-  await page.keyboard.press("Escape");
+  await foldScript.click();
   assert.equal(await input.isVisible(), true);
   assert.equal(await page.locator("article").count(), 2);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);

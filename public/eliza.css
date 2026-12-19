@@ -35,6 +35,7 @@ button svg {
 }
 
 main.ds-split {
+  --strip-width: calc(var(--ds-space-5) + var(--ds-space-1));
   grid-template-columns: minmax(0, 26fr) auto minmax(0, 74fr);
   grid-template-rows: minmax(0, 1fr);
   height: auto;
@@ -56,17 +57,15 @@ main.ds-split {
 }
 
 #introduction-content { display: contents; }
-.intro-heading { display: flex; align-items: center; gap: var(--ds-space-2); }
-
-/* Keep the divider's last size in place while the left pane is folded. */
-@media (min-width: 841px) and (min-height: 581px) {
-  main[data-intro="folded"] { grid-template-columns: minmax(0, 1fr) !important; }
-  main[data-intro="folded"] > :is(#introduction, [role="separator"]) { display: none; }
+.intro-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-1);
+  container-type: inline-size;
 }
 
 .ds-split > .workspace {
-  position: relative;
-  overflow: visible;
   display: flex;
   container-type: inline-size;
 }
@@ -79,66 +78,56 @@ main.ds-split {
 
 .ds-statusbar { justify-content: flex-end; }
 
-/* Anchor the arrows to the two seams. The rest of the left divider
-   remains available to drag, even when the panes have been resized. */
+/* Match the exhibition planner's heading actions and labeled edge strips. */
 .fold {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  gap: var(--ds-space-2);
-  font-size: var(--ds-type-small);
+  gap: var(--ds-line-strong);
+  min-height: var(--ds-space-5);
+  font-size: var(--ds-type-caption);
   font-weight: var(--ds-weight-medium);
   line-height: var(--ds-leading-ui);
-  background: var(--ds-surface);
-  padding: 0;
+  background: transparent;
+  padding: 0 var(--ds-space-1);
   border: 0;
+  border-radius: var(--ds-radius-act);
   color: var(--ds-text-2);
 }
 .fold:hover, .fold:focus-visible { background: var(--ds-hover); color: var(--ds-ink); }
-.fold svg { flex: none; }
-.intro-heading .fold, .chat-head .fold, .ds-drawer-head .fold, .fold .short-name { display: none; }
-.workspace > .fold {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  translate: 0 -50%;
+.fold svg { flex: none; width: 1.2em; height: 1.2em; stroke-width: 1.5; }
+.chat-head .fold, .fold .short-name { display: none; }
+.workspace > .fold, .intro-heading .fold[aria-expanded="false"] {
   flex-direction: column;
-  width: var(--ds-space-5);
-  min-height: var(--ds-space-7);
-  border: var(--ds-line) solid var(--ds-rule);
-  border-radius: var(--ds-radius-act);
-  padding-block: var(--ds-space-3);
+  justify-content: flex-start;
+  gap: var(--ds-space-2);
+  align-self: stretch;
+  width: var(--strip-width);
+  padding: var(--ds-space-2) 0;
+  border-radius: 0;
+  outline-offset: calc(-1 * var(--ds-focus-width));
 }
-.workspace > .fold > span { writing-mode: vertical-rl; white-space: nowrap; }
-.workspace > .fold-left > span { transform: rotate(180deg); }
-.workspace > .fold-left {
-  left: 0;
-  border-left: 0;
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
+.workspace > .fold { border-left: var(--ds-line) solid var(--ds-rule); }
+.workspace > .fold span, .intro-heading .full-name {
+  writing-mode: vertical-rl;
+  text-transform: uppercase;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  font-weight: var(--ds-weight-semibold);
 }
-.workspace > .fold-right {
-  right: 0;
-  border-right: 0;
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
+
+/* Preserve the splitter's last width so reopening restores the same layout. */
+@media (min-width: 841px) and (min-height: 581px) {
+  main[data-intro="folded"] { grid-template-columns: var(--strip-width) minmax(0, 1fr) !important; }
+  main[data-intro="folded"] > [role="separator"], main[data-intro="folded"] h1 { display: none; }
+  main[data-intro="folded"] > #introduction { padding: 0; }
+  main[data-intro="folded"] .intro-heading { flex: 1; }
+  .intro-heading .fold[aria-expanded="false"] { border-right: var(--ds-line) solid var(--ds-rule); }
 }
-.workspace > .fold[aria-expanded="true"] {
-  border: var(--ds-line) solid var(--ds-rule);
-  border-radius: var(--ds-radius-act);
-}
-.workspace > .fold-left[aria-expanded="true"] {
-  left: calc(-1 * var(--ds-space-3) / 2);
-  translate: -50% -50%;
-}
-.workspace > .fold-right[aria-expanded="true"] {
-  right: 50%;
-  translate: 50% -50%;
-}
-.workspace > .fold:focus-visible { outline-offset: calc(-1 * var(--ds-focus-width)); }
 
 h1 {
-  font-size: var(--ds-space-8);
+  font-size: clamp(var(--ds-space-5), calc((100cqi - 60px) / 2.6), var(--ds-space-8));
   font-weight: 760;
   letter-spacing: -0.045em;
   line-height: 1;
@@ -413,7 +402,7 @@ details[open] > summary::before { transform: translateY(-15%) rotate(45deg); }
   background: var(--ds-band);
 }
 @container (width < 880px) {
-  .workspace > .fold-right, .chat:has(~ #doctor-script:not([hidden])) { display: none; }
+  .workspace > .fold, .chat:has(~ #doctor-script:not([hidden])) { display: none; }
   .chat-head .fold, .ds-drawer-head .fold {
     display: inline-flex;
     min-width: var(--ds-touch);
@@ -424,8 +413,8 @@ details[open] > summary::before { transform: translateY(-15%) rotate(45deg); }
   #doctor-script { border-left: 0; padding: var(--ds-space-4); }
 }
 @container (width < 390px) {
-  .fold .full-name { display: none; }
-  .fold .short-name { display: inline; }
+  .chat-head .full-name { display: none; }
+  .chat-head .short-name { display: inline; }
 }
 
 /* Leave framing to the host when the same page is embedded. */
@@ -433,13 +422,20 @@ details[open] > summary::before { transform: translateY(-15%) rotate(45deg); }
 .embedded header { display: none; }
 .embedded .chat { padding-block: var(--ds-space-4); }
 
+@media (max-width: 1100px) {
+  .ds-split > #introduction { padding-inline: var(--ds-space-4); }
+}
+
 @media (max-width: 840px), (max-height: 580px) {
-  .workspace > .fold-left, .intro-heading .fold span { display: none; }
-  .intro-heading .fold {
-    display: inline-flex;
+  .intro-heading .fold, .intro-heading .fold[aria-expanded="false"] {
+    flex-direction: row;
     min-width: var(--ds-touch);
+    width: auto;
+    padding: 0;
     min-height: var(--ds-touch);
   }
+  .intro-heading .full-name { display: none; }
+  .intro-heading .short-name { display: inline; }
   .intro-heading .fold svg { transform: rotate(90deg); }
   main.ds-split {
     grid-template-columns: minmax(0, 1fr) !important;
@@ -454,7 +450,7 @@ details[open] > summary::before { transform: translateY(-15%) rotate(45deg); }
   }
   .chat { padding: var(--ds-space-4) var(--ds-space-5); }
   .embedded .chat { padding-inline: var(--ds-space-4); }
-  h1 { font-size: var(--ds-type-h1); }
+  h1 { font-size: var(--ds-type-h1); line-height: 1.1; }
   #introduction-content p { font-size: var(--ds-type-ui); margin-top: 0; line-height: var(--ds-leading-ui); }
   .terminal { grid-area: 1 / 2 / span 2; width: min(28vw, calc(var(--ds-space-9) * 1.6)); place-self: center; }
   .examples { display: none; }

@@ -159,16 +159,11 @@ export default function Home({ source }) {
     }
   }
 
-  const introFold = (
-    <Fold side="left" open={introOpen} controls="introduction-content" label="introduction"
-      onClick={() => setIntroOpen(open => !open)}>ELIZA</Fold>
-  );
-  const scriptFold = (
-    <Fold side="right" open={scriptOpen} controls={view ? "doctor-script" : undefined} label="DOCTOR script"
-      onClick={event => scriptOpen ? hideScript() : showScript(event.currentTarget)}>
-      <span className="full-name">DOCTOR script</span><span className="short-name">Script</span>
-    </Fold>
-  );
+  const openScript = {
+    side: "right", open: false, label: "DOCTOR script", hidden: scriptOpen,
+    controls: view ? "doctor-script" : undefined,
+    onClick: event => showScript(event.currentTarget),
+  };
 
   return (
     <>
@@ -181,7 +176,13 @@ export default function Home({ source }) {
       <Header showScript={showScript} />
       <main className="ds-split" data-intro={introOpen ? "open" : "folded"}>
         <aside id="introduction" className="ds-dock" aria-label="About the program">
-          <div className="intro-heading"><h1>ELIZA</h1>{introFold}</div>
+          <div className="intro-heading">
+            <h1>ELIZA</h1>
+            <Fold side="left" open={introOpen} controls="introduction-content" label="ELIZA introduction"
+              onClick={() => setIntroOpen(open => !open)}>
+              <span className="full-name">ELIZA</span><span className="short-name">Open</span>
+            </Fold>
+          </div>
           <div id="introduction-content" hidden={!introOpen}>
             <p>In 1966, Joseph Weizenbaum described a program that could play the part of a therapist. Which of your words does it actually use?</p>
             <img className="terminal" src="/terminal.svg" alt="Illustration of a printing terminal" width="340" height="224" />
@@ -194,7 +195,6 @@ export default function Home({ source }) {
         <div role="separator" tabIndex={0} aria-label="Width of introduction" aria-controls="introduction"
           aria-orientation="vertical" aria-valuemin="20" aria-valuemax="45" aria-valuenow="26" />
         <div className="workspace">
-          {introFold}
           <section className="chat ds-chat" aria-labelledby="heading">
             <div className="chat-head">
               <h2 id="heading">Conversation</h2>
@@ -202,7 +202,9 @@ export default function Home({ source }) {
                 <option value="">Try a line</option>
                 {examples.map(line => <option key={line} value={line}>{line}</option>)}
               </select>
-              {scriptFold}
+              <Fold {...openScript}>
+                <span className="full-name">DOCTOR script</span><span className="short-name">Script</span>
+              </Fold>
               <div className="chat-actions">
                 <div className="notes-setting">
                   <button id="show-notes" className="ds-switch" type="button" role="switch"
@@ -231,9 +233,9 @@ export default function Home({ source }) {
               </div>
             </form>
           </section>
-          {scriptFold}
+          <Fold {...openScript}><span>DOCTOR script</span></Fold>
           {view && <ScriptPane source={source} script={script} open={scriptOpen} selection={view} select={setView}
-            close={hideScript} fold={scriptFold} />}
+            close={hideScript} />}
         </div>
       </main>
       <footer className="ds-statusbar">
