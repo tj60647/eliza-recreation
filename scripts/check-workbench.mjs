@@ -155,6 +155,12 @@ async function checkScript(page) {
   assert.equal(await input.inputValue(), "An unfinished line");
   await page.getByRole("button", { name: "About ELIZA" }).click();
   const about = page.getByRole("dialog");
+  const interpreter = about.getByRole("link", { name: "JavaScript interpreter" });
+  assert.match(await interpreter.getAttribute("href"), /\/eliza-recreation\/blob\/.+\/lib\/eliza\.mjs$/);
+  const transcription = about.getByRole("link", { name: /Anthony Hay/ });
+  assert.match(await transcription.getAttribute("href"), /\/anthay\/ELIZA\/.+DOCTOR.+\.txt$/);
+  const restored = about.getByRole("link", { name: "restored ELIZA program" });
+  assert.equal(await restored.getAttribute("href"), "https://github.com/rupertl/eliza-ctss");
   await about.getByRole("button", { name: "View DOCTOR script" }).click();
   assert.equal(await about.isVisible(), false);
   assert.equal((await page.locator("#doctor-script pre").textContent()).trimEnd(), file.trimEnd());

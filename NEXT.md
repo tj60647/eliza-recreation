@@ -37,7 +37,7 @@ On 2026-12-18 TJ asked for a small pedagogical explorable that works in A Rough 
 2. **Reasoning** explains the actual rule and invites a change of wording. Expand **Rule details** to inspect keyword priorities, substitutions, patterns, reply selection, redirects and memory.
 3. **References** links to Weizenbaum’s paper and the lines used on that turn.
 
-When annotations are enabled, the first explanation opens if there is room. Later explanations and all references start folded. **About ELIZA** also offers a direct way into the script. The footer carries only the privacy note. An iframe hides the site header. The drawing is an illustration of a printing terminal. [Weizenbaum’s paper](https://courses.cs.umbc.edu/331/papers/eliza.january1966.html) describes a remotely connected typewriter.
+When annotations are enabled, the first explanation opens if there is room. Later explanations and all references start folded. **About ELIZA** links to the [JavaScript interpreter](lib/eliza.mjs), Hay’s transcription and the [restored ELIZA project](https://github.com/rupertl/eliza-ctss). It explains that the s709 IBM 7094 emulator was used separately for comparison. **View DOCTOR script** opens the script inside the page. The footer carries only the privacy note. An iframe hides the site header. The drawing is an illustration of a printing terminal. [Weizenbaum’s paper](https://courses.cs.umbc.edu/331/papers/eliza.january1966.html) describes a remotely connected typewriter.
 
 ## Historical target and checks
 

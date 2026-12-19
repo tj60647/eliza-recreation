@@ -8,6 +8,7 @@ import Fold from "../components/Fold";
 import ScriptPane, { replyLine } from "../components/ScriptPane";
 import { parseScript } from "../lib/script.mjs";
 import { createSession } from "../lib/eliza.mjs";
+import { doctorSource } from "../lib/notes.mjs";
 
 const openingPrompt = "Computers make me nervous.";
 
@@ -71,13 +72,16 @@ function Header({ showScript }) {
       </div>
       <dialog className="ds-dialog" ref={about} aria-labelledby="about-title">
         <h2 id="about-title">ELIZA and DOCTOR</h2>
-        <p>At MIT in the 1960s, you could type a sentence at a terminal and read the computer’s reply on paper.
-          The drawing here illustrates a printing terminal. You can read Weizenbaum’s description of the
-          equipment in <a href="https://courses.cs.umbc.edu/331/papers/eliza.january1966.html" target="_blank" rel="noreferrer">his 1966 paper</a>.</p>
-        <p>ELIZA was the program. A script called DOCTOR gave it the part of a therapist.
-          A question like “IN WHAT WAY” can sound attentive even when a single word picked it.
-          Try changing that word and see what happens.</p>
-        <p>This recreation runs Anthony Hay’s transcription of the 1966 DOCTOR script in your browser.</p>
+        <p>At MIT in the 1960s, you could type a sentence to Joseph Weizenbaum’s ELIZA and read its reply on paper.
+          The drawing illustrates the kind of printing terminal he described in{" "}
+          <a href="https://courses.cs.umbc.edu/331/papers/eliza.january1966.html" target="_blank" rel="noreferrer">his 1966 paper</a>.</p>
+        <p>A script called DOCTOR gave ELIZA the role of a therapist. On this page, a{" "}
+          <a href="https://github.com/tj60647/eliza-recreation/blob/60f13330bd90046f0a946287d5dd5665190ca287/lib/eliza.mjs" target="_blank" rel="noreferrer">JavaScript interpreter</a>{" "}
+          runs <a href={doctorSource} target="_blank" rel="noreferrer">Anthony Hay’s transcription of DOCTOR</a> in your browser.
+          In the opening exchange, the word “computers” alone prompts “DO COMPUTERS WORRY YOU”.</p>
+        <p>For comparison, we ran the{" "}
+          <a href="https://github.com/rupertl/eliza-ctss" target="_blank" rel="noreferrer">restored ELIZA program</a>{" "}
+          separately on MIT’s CTSS operating system using the s709 IBM 7094 emulator.</p>
         <form method="dialog" className="ds-dialog-actions">
           <button className="ds-button ds-button--ghost">Close</button>
           <button type="button" className="ds-button ds-button--primary" onClick={() => {
