@@ -12,7 +12,7 @@ Run `npm ci`, then `npm run dev` and open [localhost:3000](http://localhost:3000
 
 - The opening exchange comes from [Weizenbaum’s paper](https://doi.org/10.1145/365153.365168). Under **Reasoning**, try the chairs variation. It runs the changed sentence as a separate first turn. Sending the same line in the conversation advances the list of questions.
 - Select “I remember my first day.” Edit it and send. Open **Rule details** to see the keyword priorities, substitutions and the part of your sentence that filled a numbered slot. **References** links to the lines in the script.
-- Click **View DOCTOR script** at the bottom left. The source opens at the line behind the latest reply. Choose **Jump to a rule** to browse, or **Plain text** to open the whole file. Each **View line** button in the rule details takes you straight to that line.
+- Click **View DOCTOR script** in the top bar or the **About ELIZA** dialog. In an embed, use the button at the bottom left. The source opens at the line behind the latest reply. Choose **Jump to a rule** to browse, or **Plain text** to open the whole file. Each **View line** button in the rule details takes you straight to that line.
 - Choose **Start over** for a fresh session with only the greeting. Try “My bicycle.”, “Clouds.” and “Rain.” The third reply brings back the bicycle. Reload to restore the opening example.
 
 For an embed, use the same page. The header hides in an iframe and the notes start folded in short windows. This example uses a local server. The production address is [eliza.aroughidea.com](https://eliza.aroughidea.com/).

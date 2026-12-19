@@ -46,8 +46,9 @@ function ThemeButton() {
   );
 }
 
-function Header() {
+function Header({ scriptButton, showScript }) {
   const about = useRef(null);
+  const aboutButton = useRef(null);
   return (
     <header className="ds-topbar">
       <a className="ds-brand" href="https://aroughidea.com/" aria-label="A Rough Idea">
@@ -62,7 +63,8 @@ function Header() {
       <span className="ds-crumb-sep" aria-hidden="true">/</span>
       <span className="ds-crumb" aria-current="page">ELIZA</span>
       <div className="ds-tools">
-        <button className="ds-button ds-button--ghost" type="button" aria-label="About ELIZA" onClick={() => about.current.showModal()}>
+        {scriptButton}
+        <button ref={aboutButton} className="ds-button ds-button--ghost" type="button" aria-label="About ELIZA" onClick={() => about.current.showModal()}>
           About<span> ELIZA</span>
         </button>
         <ThemeButton />
@@ -75,9 +77,14 @@ function Header() {
         <p>ELIZA was the program. A script called DOCTOR gave it the part of a therapist.
           A question like “IN WHAT WAY” can sound attentive even when a single word picked it.
           Try changing that word and see what happens.</p>
-        <p>This recreation runs <a href="/DOCTOR.txt" target="_blank" rel="noreferrer">Anthony Hay’s transcription of the published script</a> in
-          your browser. Open Reasoning under a reply to follow the rules it used.</p>
-        <form method="dialog" className="ds-dialog-actions"><button className="ds-button ds-button--primary">Close</button></form>
+        <p>This recreation runs Anthony Hay’s transcription of the 1966 DOCTOR script in your browser.</p>
+        <form method="dialog" className="ds-dialog-actions">
+          <button className="ds-button ds-button--ghost">Close</button>
+          <button type="button" className="ds-button ds-button--primary" onClick={() => {
+            about.current.close();
+            showScript(aboutButton.current);
+          }}>View DOCTOR script</button>
+        </form>
       </dialog>
     </header>
   );
@@ -94,9 +101,7 @@ export default function Home({ source }) {
   const input = useRef(null);
   const [view, setView] = useState(null);
   const trigger = useRef(null);
-  const scriptToggle = useRef(null);
-
-  function showScript(button, line) {
+  function showScript(button, line = replyLine(turns.at(-1)?.trace)) {
     trigger.current = button;
     setView({ line });
   }
@@ -104,7 +109,7 @@ export default function Home({ source }) {
   function hideScript() {
     setView(null);
     requestAnimationFrame(() => {
-      const target = trigger.current?.isConnected ? trigger.current : scriptToggle.current;
+      const target = trigger.current?.isConnected ? trigger.current : input.current;
       target.focus({ preventScroll: true });
     });
   }
@@ -140,6 +145,15 @@ export default function Home({ source }) {
     tryLine("");
   }
 
+  const scriptButton = (
+    <button type="button" className="ds-button script-toggle" aria-expanded={!!view}
+      aria-controls={view ? "doctor-script" : undefined}
+      onClick={event => view ? hideScript() : showScript(event.currentTarget)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" /></svg>
+      {view ? "Hide" : "View"} DOCTOR script
+    </button>
+  );
+
   return (
     <>
       <Head>
@@ -148,7 +162,7 @@ export default function Home({ source }) {
         <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
       </Head>
       <Script src="https://design-system.aroughidea.com/v2/split.js" />
-      <Header />
+      <Header scriptButton={scriptButton} showScript={showScript} />
       <main className="ds-split">
         <aside id="introduction" className="ds-dock" aria-label="About the program">
           <div className="intro">
@@ -196,12 +210,8 @@ export default function Home({ source }) {
         </div>
       </main>
       <footer className="ds-statusbar">
-        <button type="button" ref={scriptToggle} className="ds-button" aria-expanded={!!view}
-          aria-controls={view ? "doctor-script" : undefined}
-          onClick={event => view ? hideScript() : showScript(event.currentTarget, replyLine(turns.at(-1)?.trace))}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" /></svg>
-          {view ? "Hide" : "View"} DOCTOR script
-        </button>
+        {scriptButton}
+        <a href="/DOCTOR.txt" target="_blank" rel="noreferrer">DOCTOR script (plain text) ↗</a>
         <p>Your words stay in this tab.</p>
       </footer>
     </>

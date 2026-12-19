@@ -67,6 +67,7 @@ main.ds-split {
 }
 
 .ds-statusbar { justify-content: space-between; }
+.ds-statusbar a { white-space: nowrap; }
 .ds-statusbar p { min-width: 0; }
 
 h1 {
@@ -319,6 +320,7 @@ details[open] > summary::before { transform: translateY(-15%) rotate(45deg); }
 }
 
 /* Leave framing to the host when the same page is embedded. */
+html:not(.embedded) .ds-statusbar .script-toggle, .embedded .ds-statusbar a { display: none; }
 .embedded #__next { grid-template-rows: minmax(0, 1fr) auto; }
 .embedded header { display: none; }
 .embedded .chat { padding: var(--ds-space-4); }
@@ -362,17 +364,27 @@ details[open] > summary::before { transform: translateY(-15%) rotate(45deg); }
   .entry button { padding-inline: var(--ds-space-3); }
 }
 
+@media (max-width: 740px) {
+  .ds-topbar .ds-brand-name { display: none; }
+  .ds-topbar .ds-tools { gap: var(--ds-space-1); }
+}
+
+@media (max-width: 639px) {
+  .ds-topbar a.ds-crumb, .ds-topbar a.ds-crumb + span { display: none; }
+}
+
 @media (max-width: 540px) {
   html { --column: var(--ds-space-7); }
   .ds-topbar { column-gap: var(--ds-space-2); }
   .ds-tools .ds-button span { display: none; }
-  .ds-topbar .ds-tools { gap: var(--ds-space-1); }
+  .ds-tools .script-toggle svg { display: none; }
   .ds-tools .ds-button { padding-inline: var(--ds-space-1); }
   .ds-topbar, .ds-statusbar, .chat, .ds-split > #introduction { padding-inline: var(--ds-space-4); }
   .ds-split > #introduction { padding-top: var(--ds-space-3); }
   .chat { padding-block: var(--ds-space-2); }
   .ds-statusbar { flex-wrap: nowrap; gap: var(--ds-space-2); font-size: var(--ds-type-caption); }
   .ds-statusbar .ds-button { flex-shrink: 0; padding-inline: var(--ds-space-2); }
+  .ds-statusbar p { text-align: right; }
   .chat-head { padding-bottom: var(--ds-space-1); }
   .annotation { padding-block: var(--ds-space-2); }
   .trace { margin-top: var(--ds-space-1); }
@@ -407,8 +419,12 @@ details[open] > summary::before { transform: translateY(-15%) rotate(45deg); }
   .embedded .chat-head h2::before { content: none; }
 }
 
+@media (max-width: 389px) {
+  .ds-topbar { padding-inline: var(--ds-space-2); }
+  .ds-topbar > span { display: none; }
+}
+
 @media (max-width: 359px) {
-  .ds-topbar a.ds-crumb, .ds-topbar a.ds-crumb + span { display: none; }
   #restart svg { display: none; }
   #restart { padding-inline: 0; }
   .chat-head h2 { font-size: var(--ds-type-body); }

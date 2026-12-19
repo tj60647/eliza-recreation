@@ -19,7 +19,7 @@ Review the full-width [PR preview](https://github.com/tj60647/eliza-recreation/p
 1. Try “Chairs are all alike.” under the opening reply. Both sentences run as first turns. The same ALIKE rule leads to DIT and “IN WHAT WAY”. Type the line into the conversation instead to get the next question.
 2. Send “I remember my first day.” Open **Reasoning**, **Rule details** and **References** to see why REMEMBER won, which words changed and the matching script lines.
 3. Choose **Start over**. Send “My bicycle.”, “Clouds.” and “Rain.” The third reply recalls a line saved on the first turn. Reload to restore the published opening.
-4. Click **View DOCTOR script** at the bottom left. Try **Jump to a rule**, a **View line** button in the rule details, and the plain-text file. On a wide screen, leave the script open and send a line to follow the next reply.
+4. Click **View DOCTOR script** beside **About ELIZA** in the top bar. The same action is in the About dialog. In an iframe it sits at the bottom left. Try **Jump to a rule**, a **View line** button in the rule details, and the plain-text file. On a wide screen, leave the script open and send a line to follow the next reply.
 
 ## Design decisions
 
@@ -29,7 +29,7 @@ On 2026-12-18 TJ asked for a small pedagogical explorable that works in A Rough 
 2. **Reasoning** explains the actual rule and invites a change of wording. Expand **Rule details** to inspect keyword priorities, substitutions, patterns, reply selection, redirects and memory.
 3. **References** links to Weizenbaum’s paper and the lines used on that turn.
 
-The first explanation opens when there is room. Later explanations and all references start folded. An iframe hides the site header. **About ELIZA** gives historical context and links to the script. The drawing is an illustration of a printing terminal. [Weizenbaum’s paper](https://courses.cs.umbc.edu/331/papers/eliza.january1966.html) describes a remotely connected typewriter.
+The first explanation opens when there is room. Later explanations and all references start folded. TJ found the historical note when looking for the script, so the top bar now gives the script its own button. The standalone footer opens the plain-text file directly. An iframe hides the site header. The drawing is an illustration of a printing terminal. [Weizenbaum’s paper](https://courses.cs.umbc.edu/331/papers/eliza.january1966.html) describes a remotely connected typewriter.
 
 ## Historical target and checks
 

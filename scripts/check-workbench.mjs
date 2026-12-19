@@ -55,7 +55,7 @@ async function checkScript(page) {
   await divider.press("ArrowLeft");
 
   const input = page.locator("#message");
-  const toggle = page.getByRole("button", { name: "View DOCTOR script" });
+  const toggle = page.locator(".ds-topbar .ds-tools").getByRole("button", { name: "View DOCTOR script" });
   const current = page.locator("#doctor-script [aria-current]");
   await input.fill("An unfinished line");
   await toggle.click();
@@ -64,6 +64,13 @@ async function checkScript(page) {
   assert.equal((await current.textContent()).trim(), "(IN WHAT WAY)");
   await page.getByLabel("Jump to a rule").selectOption({ label: "ALIKE" });
   assert.match(await current.textContent(), /ALIKE 10/);
+  await page.keyboard.press("Escape");
+  assert.equal(await input.inputValue(), "An unfinished line");
+  await page.getByRole("button", { name: "About ELIZA" }).click();
+  const about = page.getByRole("dialog");
+  await about.getByRole("button", { name: "View DOCTOR script" }).click();
+  assert.equal(await about.isVisible(), false);
+  assert.equal((await page.locator("#doctor-script pre").textContent()).trimEnd(), file.trimEnd());
   await page.keyboard.press("Escape");
   assert.equal(await input.inputValue(), "An unfinished line");
   await input.fill("I remember my first day.");
