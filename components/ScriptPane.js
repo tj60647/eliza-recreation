@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 // Use the same one-based coordinates as the interpreter and the transcription.
 export function replyLine(trace) {
@@ -6,8 +6,7 @@ export function replyLine(trace) {
   return trace?.recalled?.line ?? last?.templateLine ?? last?.line ?? 1;
 }
 
-export default function ScriptPane({ source, script, open, view, close, fold }) {
-  const [selection, select] = useState(view);
+export default function ScriptPane({ source, script, open, selection, select, close, fold }) {
   const active = useRef(null);
   const listing = useRef(null);
   const lastShown = useRef(null);
@@ -16,7 +15,6 @@ export default function ScriptPane({ source, script, open, view, close, fold }) 
     { name: "MEMORY", line: script.memory.line }, ...script.rules.values(),
   ].sort((a, b) => a.name.localeCompare(b.name)), [script]);
 
-  useEffect(() => { select(view); }, [view]);
   useEffect(() => {
     if (!open) return;
     const container = listing.current;

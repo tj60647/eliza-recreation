@@ -232,7 +232,7 @@ export default function Home({ source }) {
             </form>
           </section>
           {scriptFold}
-          {view && <ScriptPane source={source} script={script} open={scriptOpen} view={view}
+          {view && <ScriptPane source={source} script={script} open={scriptOpen} selection={view} select={setView}
             close={hideScript} fold={scriptFold} />}
         </div>
       </main>

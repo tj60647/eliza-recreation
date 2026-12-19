@@ -144,6 +144,7 @@ async function checkScript(page) {
   await page.locator(".reasoning > summary").last().click();
   await page.locator(".trace > summary").last().click();
   await page.getByRole("button", { name: "View line 52", exact: true }).click();
+  await page.locator('#doctor-script [aria-current][data-number="52"]').waitFor();
   assert.match(await current.textContent(), /REMEMBER 5/);
   await page.keyboard.press("Escape");
 

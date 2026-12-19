@@ -24,7 +24,7 @@ Review the [PR preview](https://github.com/tj60647/eliza-recreation/pull/5) and 
 2. Send “I remember my first day.” Open **Reasoning**, **Rule details** and **References** to see why REMEMBER won, which words changed and the matching script lines.
 3. Choose **Start over**. Send “My bicycle.”, “Clouds.” and “Rain.” The third reply recalls a line saved on the first turn. Reload to restore the published opening.
 4. Click the **DOCTOR script** arrow at the right edge or beside the conversation heading. Try **Jump to a rule**, a **View line** button in the rule details, and **Plain text** inside the script pane. On a wide screen, leave the script open and send a line to follow the next reply.
-5. Resize the introduction, jump to a rule, then fold each pane and open it again. The divider, script selection and draft should be where you left them. On a phone, the introduction folds using the button beside ELIZA.
+5. Resize the introduction, jump to a rule, then fold each pane and open it again. The divider, script selection and draft should be where you left them. With the script folded, choose **View line** for a different rule and check that it opens on the requested line. On a phone, the arrow beside ELIZA folds the introduction.
 6. Turn **Show reasoning and references** off, send a line, then turn it on again. Both replies should have annotations and any previously opened references should still be open.
 
 ## Design decisions
