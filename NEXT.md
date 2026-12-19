@@ -1,34 +1,62 @@
 # Next
 
-Updated: 2026-12-02
+Updated 2026-12-18
 
 ## Where it stands
 
-ELIZA, a recreation of Joseph Weizenbaum's 1960s ELIZA running the DOCTOR script, at eliza.aroughidea.com. Built 2 to 6 March 2025 as the sample agent for the Union College course History and Future of Technology Innovation in the Bay Area (Winter 2025), answering through a ZeroWidth agent. ZeroWidth is gone, so the page has not answered since.
+TJ approved [PR #5](https://github.com/tj60647/eliza-recreation/pull/5) for merge on 2026-12-18. It replaces the placeholder and earlier five-rule mock-up with the [ELIZA explorable](https://eliza.aroughidea.com/) at `/`. To work locally, run `npm run dev` and visit [localhost:3000](http://localhost:3000/).
 
-The site answers only at eliza.aroughidea.com, which is also GitHub's homepage for the repository. ZeroWidth is gone from it: since pull request #4 (2026-12-02) the chat route answers by itself, in capitals, that ELIZA is being rebuilt, calling no outside service, and Vercel holds no settings for the site. The repository and the site on Vercel were renamed `eliza-recreation` on 2026-12-02, at the owner's word.
+The page runs [the published DOCTOR script](public/DOCTOR.txt) in the browser. The [interpreter](lib/eliza.mjs) records the rules behind each reply. The conversation stays in tab memory. The old proxy, user and session identifiers, configuration file and unused dependencies are gone. No keys are needed.
 
-What survives of the old agent:
-- `config/config.js`: the opening line ("HOW DO YOU DO. PLEASE STATE YOUR PROBLEM.") and the suggested prompts.
-- The Google Doc "Embedding an Agent in a website" (March 2025): the request and reply shape. Each reply was JSON with `response` (in capitals), `reasoning` and `references`; the recorded reply cited Weizenbaum 1976, Turkle 2011 and Carr 2010.
-- Photos of the ELIZA exhibit, 21 February 2025, in Drive: the 1966 transcript, Norbert Landsteiner's 2005 implementation, and a Weizenbaum quote.
-- The tab icon, the analyst's couch with the DOCTOR's question (pull request #3).
+TJ’s layout review on 2026-12-18 led to a full-window v2 workbench. Keep the large ELIZA title, drawing and examples on the left. The divider can be dragged or moved with the keyboard. The transcript scrolls independently, leaving the composer visible. The script can sit beside the conversation or take its place in a narrow pane.
+
+TJ shared the MDes Thesis Season exhibition planner as the reference for folding panes. Use **‹ Fold** in the ELIZA heading and **Fold ›** in the DOCTOR script heading. Each folded pane leaves a thin, labeled strip that opens it again. The introduction starts open and the script starts folded. On phones, the controls stay in the headings and the introduction folds upward.
+
+TJ chose “Computers make me nervous.” as the opening example. It was written for the demo. DOCTOR replies “DO COMPUTERS WORRY YOU”. The 1966 paper’s “Men are all alike.” is available under **Try a line**. After **Start over**, the computer example returns to the list.
+
+**Show reasoning and references** beside **Start over** starts off. It switches annotations and keyword highlighting on or off for the whole conversation, including future replies. Turning it back on restores individual folds. Starting over keeps the setting and reloading resets it.
+
+Vercel deploys `main` to [eliza.aroughidea.com](https://eliza.aroughidea.com/). The repo and Vercel project were renamed `eliza-recreation` on 2026-12-02. The fixed rebuilding notice belonged to [PR #4](https://github.com/tj60647/eliza-recreation/pull/4).
 
 ## Next step
 
-Design the rebuild with the owner, in a session opened from `F:\repos\eliza-recreation`. What he wants (2026-12-02): "ELIZA was just a demo for embedding the ZeroWidth agent. But since we're no longer doing the ZeroWidth agent embedding, I can say, well, forget that. But recreating ELIZA was kind of interesting. Trivial, but interesting. And let's focus on that: recreating ELIZA, and it being able to discuss its context. Why it's interesting, and what's different about how you would do it today. And I'm sure there's lots of examples of people just doing exactly the same thing of copying ELIZA. But so what?" So the rebuild is two things: ELIZA itself, and a way to talk about it. Start by asking him how the two meet on the page, before building anything.
+Integrate the production page into A Rough Idea Explorables and verify it within the host. PR #5 only changes the ELIZA repo. The [README](README.md) shows the iframe setup. Check the space available for the transcript and composer with the host’s own navigation visible.
 
-## After that
+## Checks for the standalone page and embed
 
-- Build the design he approves, so eliza.aroughidea.com answers again.
-- Rewrite the README around the rebuilt ELIZA: what ELIZA was, why it is interesting, and what is different about building it today. Until then it says the page is being rebuilt, with one line on ZeroWidth as history.
-- Its own health route and heartbeat, once something behind it can fail.
+1. Turn on **Show reasoning and references**. Under **Reasoning**, try “Computers make me happy.” Both sentences run as first turns. The COMPUTERS keyword leads to COMPUTER and the same question. Send the line in the conversation to get the next question.
+2. Send “I remember my first day.” Open **Reasoning**, **Rule details** and **References** to see why REMEMBER won, which words changed and the matching script lines.
+3. Choose **Start over**. Send “My bicycle.”, “Clouds.” and “Rain.” The third reply recalls a line saved on the first turn. Reload to restore the opening example with annotations off.
+4. Click the **DOCTOR script** strip at the right edge or use the script control beside the conversation heading on a narrow screen. Try **Jump to a rule**, a **View line** button in the rule details, and **Plain text** inside the script pane. On a wide screen, leave the script open and send a line to follow the next reply.
+5. Resize the introduction, jump to a rule, then choose **Fold** in each heading. Click the labeled strips to reopen both panes. The divider, script selection and draft should be where you left them. With the script folded, choose **View line** for a different rule and check that it opens on the requested line.
+6. Turn **Show reasoning and references** off, send a line, then turn it on again. Both replies should have annotations and any previously opened references should still be open.
 
-## Blocked or waiting
+## Design decisions
 
-- The owner may find his notes: the original system instructions and knowledge base. The rebuild does not wait for them.
+On 2026-12-18 TJ asked for a small pedagogical explorable that works in A Rough Idea and on its own. He chose the structure from the March 2025 Google Doc *Embedding an Agent in a website*. No ChatGPT comparison.
 
-## Open questions
+1. **Response** comes from DOCTOR in capitals.
+2. **Reasoning** explains the actual rule and invites a change of wording. Expand **Rule details** to inspect keyword priorities, substitutions, patterns, reply selection, redirects and memory.
+3. **References** links to Weizenbaum’s paper and the lines used on that turn.
 
-- How ELIZA and the talk about its context fit together. Claude's reading of his words, for him to decide: ELIZA itself as Weizenbaum published the DOCTOR script in 1966 (keywords, decomposition and reassembly rules), and the discussion of its context from a language model, which can explain why ELIZA mattered and how it would be built today. In one chat, or side by side?
-- Whether to keep the old reply shape (`response`, `reasoning`, `references`) for the discussion, so each answer cites its sources.
+When annotations are enabled, the first explanation opens if there is room. Later explanations and all references start folded. **About ELIZA** explains how “computers” triggered the opening reply and invites the reader to change “nervous” to “happy”. **Which version is this?** keeps the technical history optional. It links to the interpreter and the six questions in DOCTOR, then explains how the restored program answered the same sentence in a separate emulator test. **View DOCTOR script** opens the script inside the page. The footer carries only the privacy note. An iframe hides the site header. The drawing is an illustration of a printing terminal. [Weizenbaum’s paper](https://courses.cs.umbc.edu/331/papers/eliza.january1966.html) describes a remotely connected typewriter.
+
+## Historical target and checks
+
+TJ approved using the January 1966 appendix with a browser interpreter. [Anthony Hay’s transcription](https://github.com/anthay/ELIZA/blob/8c8a4e96cf7d6159fef66d4ab37ded6a1755d778/scripts/ELIZA-script-DOCTOR-original-1966-CACM-appendix.txt) preserves the spelling and comments out duplicated print lines. The greeting uses “TELL ME” where the March 2025 demo said “STATE”.
+
+- `npm test` covers all 15 published exchanges, including the memory from turn 3 recalled on turn 15. `npm run build` produces the static page. See the [README](README.md) for setup, source credits and limits.
+- During development, 358 inputs in one conversation matched Hay’s C++ interpreter using the same script. This separate comparison included keyword entries, different wordings, repeats and fallback behavior.
+- Ran the [restored MAD-SLIP program on CTSS](https://github.com/rupertl/eliza-ctss) separately with tapes 100 and 200. [The surviving versions differ](https://arxiv.org/html/2501.06707v1#S7). Tape 100 answered “Men are all alike.” through ARE. Tape 200 gave “IN WHAT WAY” but missed the plural in “Computers make me nervous.” The printed COMPUTERS alias determines the answer here.
+- Checked the built page in Chromium at phone, tablet, landscape and desktop sizes and inside a 600 × 400 iframe. Verified the published conversation, the opening example and its variation, draft preservation, reset, theme, source links and absence of chat requests.
+- The [PR checks](.github/workflows/checks.yml) include `npm run test:layout`. They measure the workbench and the margins around its contents. The check rejected the old 1,128 px cap when it was reintroduced for a test. Both ELIZA and the design system’s workbench demo passed the frame measurements at 1280, 1440 and 1920 px. The [README](README.md) explains how to run the frame check against other workbenches.
+
+## Project history
+
+The page began on 1 March 2025 as a course demo for Union College’s History and Future of Technology Innovation in the Bay Area (Winter 2025). A ZeroWidth agent supplied the replies. The March Google Doc contains one response with reasoning and references to Weizenbaum (1976), Turkle (2011) and Carr (2010). Neither its revisions nor the course materials yielded the agent instructions or knowledge base. The published script stands on its own. Drive also has 21 February 2025 exhibit photos of the transcript, Norbert Landsteiner’s implementation and a Weizenbaum quote. The couch favicon came from PR #3.
+
+### In TJ’s words (2026-12-02)
+
+> ELIZA was just a demo for embedding the ZeroWidth agent. But since we're no longer doing the ZeroWidth agent embedding, I can say, well, forget that. But recreating ELIZA was kind of interesting. Trivial, but interesting. And let's focus on that: recreating ELIZA, and it being able to discuss its context. Why it's interesting, and what's different about how you would do it today. And I'm sure there's lots of examples of people just doing exactly the same thing of copying ELIZA. But so what?
+
+A separate health route and heartbeat can wait until there is a backend to monitor.

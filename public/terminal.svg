@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 224" fill="#fff" stroke="#141716" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+  <title>Typewriter terminal with a paper transcript</title>
+  <defs>
+    <pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path d="M-1 1 1-1M0 3 3 0M2 4 4 2" stroke-width=".8"/>
+    </pattern>
+    <pattern id="dots" width="3" height="3" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".68" stroke="none" fill="#141716"/>
+    </pattern>
+    <g id="key" stroke-width="1.2">
+      <path d="M0 2v6q0 2 2 2h8q2 0 2-2V2" fill="#141716"/>
+      <rect width="12" height="7.6" rx="1.8"/>
+      <path d="M5 3.8h2" stroke-width="1"/>
+    </g>
+    <g id="row">
+      <use href="#key"/><use href="#key" x="14"/><use href="#key" x="28"/>
+      <use href="#key" x="42"/><use href="#key" x="56"/><use href="#key" x="70"/>
+      <use href="#key" x="84"/><use href="#key" x="98"/><use href="#key" x="112"/>
+      <use href="#key" x="126"/>
+    </g>
+  </defs>
+  <!-- Feet and the shadow of the case -->
+  <path d="m7 173 206 44 124-59-182-36z" fill="url(#dots)" stroke="none"/>
+  <path d="m29 176 175 34 98-56-169-29z" fill="#141716"/>
+  <path d="M18 154 67 119 79 84 132 57 316 89 310 148 219 205 20 171Z"/>
+  <path d="m20 160 197 34 94-58-1 12-91 57-199-34Z" fill="url(#hatch)"/>
+  <path d="m218 186 48-36 7-36 43-25-5 58-92 56Z" fill="#141716"/>
+  <path d="M18 150 67 113 76 82 127 56 315 87 276 113 265 151 218 187Z"/>
+  <path d="M18 150 218 187v10L18 160Z"/>
+  <path d="m67 113 198 38-47 36-200-37z" fill="url(#dots)" stroke-width="1"/>
+  <!-- Keyboard well, then five offset rows of keycaps -->
+  <path d="m37 147 37-29 174 33-36 30z" fill="#141716"/>
+  <g transform="matrix(1 .185 -.84 .65 77 118)">
+    <use href="#row"/><use href="#key" x="140"/><use href="#key" x="154"/>
+    <use href="#row" x="6" y="10.8"/><use href="#key" x="146" y="10.8"/>
+    <use href="#row" x="11" y="21.6"/>
+    <use href="#row" x="16" y="32.4"/>
+    <rect x="40" y="43" rx="2" width="91" height="7"/>
+  </g>
+  <!-- Top cover and control panel -->
+  <path d="m76 82 200 35-11 34-198-38z" fill="url(#dots)"/>
+  <path d="m79 88 191 34-6 23-191-35z"/>
+  <path d="m82 91 49 9-4 14-49-9z" fill="#141716"/>
+  <path d="m87 96 29 5m-30-2 20 4" stroke="#fff" stroke-width="1"/>
+  <path d="m228 122 34 6-3 11-34-6z" fill="#141716"/>
+  <path d="m233 126 3 .5m4 .8 3 .5m4 .8 3 .5m4 .8 3 .5" stroke="#fff" stroke-width="2.2"/>
+  <path d="m217 187 48-36 11-34 39-30-4 49-94 59z" fill="url(#hatch)"/>
+  <path d="m283 121 23-16m-24 21 23-16m-24 21 23-16m-24 21 23-16" fill="none"/>
+  <!-- Roller and tractor feed -->
+  <path d="m91 81 38-19 171 29-30 22z" fill="#141716"/>
+  <path d="m99 58 202 35-8 14L90 72z" fill="#141716"/>
+  <ellipse cx="96" cy="65" rx="7" ry="10" transform="rotate(19 96 65)" fill="url(#hatch)"/>
+  <path d="m99 65-16-3" stroke-width="4"/>
+  <path d="m80 55 7 1q6 5-5 14l-7-1z" fill="#141716"/>
+  <ellipse cx="78" cy="62" rx="4.5" ry="7.6" transform="rotate(18 78 62)"/>
+  <path d="m301 95 18 3" stroke-width="5"/>
+  <ellipse cx="319" cy="98" rx="6" ry="10" transform="rotate(15 319 98)" fill="#141716"/>
+  <path d="m319 93-3 9" stroke="#fff"/>
+  <!-- Continuous paper -->
+  <path d="M111 75Q119 42 109 9L266 34Q274 57 267 102Z"/>
+  <path d="M117 11Q127 42 119 76M258 33Q266 57 259 101" stroke-dasharray="2 3" stroke-width=".8" fill="none"/>
+  <path d="M114 14Q122 42 115 72M263 38Q270 57 263 98" stroke-dasharray=".3 6" stroke-width="2.3" fill="none"/>
+  <g transform="matrix(1 .17 0 1 134 34)" stroke-width="1.8" stroke-dasharray="1 2.5">
+    <path d="M0 0h106M0 6h39M0 18h55M0 30h31"/>
+  </g>
+  <path d="m98 72 180 31-6 5-179-31z"/>
+  <path d="m166 83 5-10 16 3 4 11-5 5-21-4z" fill="#141716"/>
+  <path d="m170 81 14 2.5" stroke="#fff" stroke-width="2"/>
+  <path d="m76 82 22-8 174 31 4 12z" fill="url(#dots)"/>
+</svg>

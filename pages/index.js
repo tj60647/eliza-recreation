@@ -1,554 +1,261 @@
-// =============================================================================
-// Chat Agent with User & Agent Bubbles (React + Vercel)
-//
-// This React component renders a chat interface where users can type messages
-// and receive responses from an agent via a serverless API endpoint on Vercel.
-// Messages are displayed in styled chat bubbles to clearly differentiate between
-// user messages (right-aligned) and agent messages (left-aligned).
-//
-// Key Features:
-// - Maintains a conversation history.
-// - Displays each message in a styled bubble.
-// - Sends user messages to the API and appends the agent's response (rendered as Markdown) to the chat.
-// - Automatically scrolls to the latest message in a scrollable parent container.
-// - Animates the submit button while the agent is "thinking".
-// - Provides detailed comments for ease of understanding.
-//
-// Author: Thomas J McLeish
-// Date: March 2, 2025
-// =============================================================================
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import Head from "next/head";
+import Script from "next/script";
+import { useEffect, useRef, useState } from "react";
+import Exchange, { Reply } from "../components/Exchange";
+import Fold from "../components/Fold";
+import ScriptPane, { replyLine } from "../components/ScriptPane";
+import { parseScript } from "../lib/script.mjs";
+import { createSession } from "../lib/eliza.mjs";
+import { doctorSource } from "../lib/notes.mjs";
 
-// Import the chat configuration settings.
-// includes the header title, description, and suggested prompts.
-import chatConfig from "../config/config";
-// Import React hooks for managing state and side effects.
-import { useState, useEffect, useRef } from "react";
-// Import react-markdown to render markdown content.
-import ReactMarkdown from "react-markdown";
-// Import UUID to generate session ID
-import { v4 as uuidv4 } from "uuid";
+const openingPrompt = "Computers make me nervous.";
 
-/**
- * Retrieves or generates a session ID and stores it in sessionStorage.
- * Ensures it only runs on the client side and limits it to 32 characters.
- * @returns {string} The session ID.
- */
-const getSessionId = () => {
-  if (typeof window === "undefined") return ""; // Prevent SSR issues
+export function getStaticProps() {
+  const source = readFileSync(join(process.cwd(), "public", "DOCTOR.txt"), "utf8");
+  return { props: { source } };
+}
 
-  let sessionId = sessionStorage.getItem("sessionId");
-  //if the id is greater than 32 characters, we need to generate a new one.
-  sessionId = sessionId && sessionId.length <= 32 ? sessionId : null;
-
-  if (!sessionId) {
-    //the generated id is 36 characters long, so we need to remove the dashes and limit it to 32 characters.
-    sessionId = uuidv4().replace(/-/g, "").slice(0, 32); // Ensure max 32 chars
-    sessionStorage.setItem("sessionId", sessionId);
-  }
-  return sessionId;
-};
-
-/**
- * Retrieves or generates a persistent user ID and stores it in localStorage.
- * Ensures it only runs on the client side and limits it to 32 characters.
- * @returns {string} The user ID.
- */
-const getUserId = () => {
-  if (typeof window === "undefined") return ""; // Prevent SSR issues
-
-  let userId = localStorage.getItem("userId");
-  //if the id is greater than 32 characters, we need to generate a new one.
-  userId = userId && userId.length <= 32 ? userId : null;
-
-  if (!userId) {
-    //the generated id is 36 characters long, so we need to remove the dashes and limit it to 32 characters.
-    userId = uuidv4().replace(/-/g, "").slice(0, 32); // Ensure max 32 chars
-    localStorage.setItem("userId", userId);
-  }
-  return userId;
-};
-
-/**
- * AgentComponent renders a chat interface with user and agent bubbles.
- * It manages the conversation state, handles user input and API requests,
- * and renders responses as Markdown.
- *
- * @returns {JSX.Element} The rendered chat interface.
- */
-export default function AgentComponent() {
-  // State to store the user's current input from the text field.
-  const [message, setMessage] = useState("");
-
-  // State to store the conversation as an array of message objects.
-  // Each message object has a role ("user" or "agent") and the message content.
-  const [conversation, setConversation] = useState([]);
-
-  // State to capture any errors during the API request.
-  const [error, setError] = useState(null);
-
-  // State to track if the agent is processing (loading state).
-  const [isLoading, setIsLoading] = useState(false);
-
-  // Create a ref to track the end of the messages container.
-  const messagesEndRef = useRef(null);
-
-  // Initialize session ID and user ID states.
-  const [sessionId, setSessionId] = useState("");
-  const [userId, setUserId] = useState("");
-
-  // Initialize the hovered index state for suggested prompts.
-  const [hoveredIndex, setHoveredIndex] = useState(null);
-
-  // State to track if the submit button is hovered.
-  const [isSubmitHovered, setIsSubmitHovered] = useState(false);
-
-  // Initialize session ID and user ID on the client side
+function ThemeButton() {
+  const [dark, setDark] = useState(false);
   useEffect(() => {
-    setSessionId(getSessionId());
-    setUserId(getUserId());
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    function sync() {
+      const theme = document.documentElement.dataset.theme;
+      setDark(theme ? theme === "dark" : system.matches);
+    }
+    sync();
+    system.addEventListener("change", sync);
+    return () => system.removeEventListener("change", sync);
   }, []);
 
-  /**
-   * Scrolls the chat container to the bottom to ensure the latest message is visible.
-   */
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  function toggle() {
+    const theme = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = theme;
+    setDark(!dark);
+    try { localStorage.setItem("ds.theme", theme); } catch {}
+  }
+  return (
+    <button className="ds-icon-button" type="button" data-ds-theme-toggle onClick={toggle}
+      aria-label={dark ? "Switch to light" : "Switch to dark"}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        {dark ? <>
+          <circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" />
+        </> : <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" />}
+      </svg>
+    </button>
+  );
+}
 
-  // Scroll to the latest message whenever the conversation updates.
+function Header({ showScript }) {
+  const about = useRef(null);
+  const aboutButton = useRef(null);
+  return (
+    <header className="ds-topbar">
+      <a className="ds-brand" href="https://aroughidea.com/" aria-label="A Rough Idea">
+        <svg className="ds-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect className="ds-mark-paper" x="3" y="3" width="58" height="58" strokeWidth="4" />
+          <path className="ds-mark-ink" d="M14 48L32 12L50 48H42L32 28L22 48H14Z M28 31H36V48H28Z" />
+        </svg>
+        <span className="ds-brand-name">A Rough Idea</span>
+      </a>
+      <span className="ds-crumb-sep" aria-hidden="true">/</span>
+      <a className="ds-crumb" href="https://llmexplorables.aroughidea.com/">Explorables</a>
+      <span className="ds-crumb-sep" aria-hidden="true">/</span>
+      <span className="ds-crumb" aria-current="page">ELIZA</span>
+      <div className="ds-tools">
+        <button ref={aboutButton} className="ds-button ds-button--ghost" type="button" aria-label="About ELIZA" onClick={() => about.current.showModal()}>
+          About<span> ELIZA</span>
+        </button>
+        <ThemeButton />
+      </div>
+      <dialog className="ds-dialog" ref={about} aria-labelledby="about-title">
+        <h2 id="about-title">ELIZA and DOCTOR</h2>
+        <p>Joseph Weizenbaum created ELIZA at MIT in the 1960s. A set of written rules called DOCTOR
+          let the program play the role of a therapist.</p>
+        <p>When you say “Computers make me nervous,” ELIZA asks “DO COMPUTERS WORRY YOU”.
+          It sounds as though ELIZA noticed how you felt. But the word that triggered the question was “computers”.</p>
+        <p>Turn on <strong>Show reasoning and references</strong>. Under <strong>Reasoning</strong>,
+          try changing “nervous” to “happy”. Does the question still fit?</p>
+        <details className="about-version">
+          <summary>Which version is this?</summary>
+          <p>This page follows the rules in{" "}
+            <a href="https://courses.cs.umbc.edu/331/papers/eliza.january1966.html" target="_blank" rel="noreferrer">Weizenbaum’s 1966 paper</a>.
+            A <a href="https://github.com/tj60647/eliza-recreation/blob/60f13330bd90046f0a946287d5dd5665190ca287/lib/eliza.mjs" target="_blank" rel="noreferrer">JavaScript interpreter</a>{" "}
+            in your browser runs <a href={doctorSource} target="_blank" rel="noreferrer">Anthony Hay’s transcription of DOCTOR</a>.</p>
+          <p>The <a href={`${doctorSource}#L150-L161`} target="_blank" rel="noreferrer">rule for “computers”</a>{" "}
+            points to six questions listed under “computer”. The first is “DO COMPUTERS WORRY YOU”.</p>
+          <p>A separate project runs the <a href="https://github.com/rupertl/eliza-ctss" target="_blank" rel="noreferrer">restored ELIZA program</a>{" "}
+            on an emulator, a virtual copy of MIT’s computer. In our test with the same opening sentence,
+            that version gave a general reply without mentioning computers.</p>
+          <p>The drawing illustrates a printing terminal like the one Weizenbaum described. You typed a message
+            and read the reply on paper.</p>
+        </details>
+        <form method="dialog" className="ds-dialog-actions">
+          <button className="ds-button ds-button--ghost">Close</button>
+          <button type="button" className="ds-button ds-button--primary" onClick={() => {
+            about.current.close();
+            showScript(aboutButton.current);
+          }}>View DOCTOR script</button>
+        </form>
+      </dialog>
+    </header>
+  );
+}
+
+export default function Home({ source }) {
+  const [script] = useState(() => parseScript(source));
+  const [{ session, opening }, setConversation] = useState(() => {
+    const session = createSession(script);
+    return { session, opening: session.respond(openingPrompt) };
+  });
+  const [turns, setTurns] = useState([opening]);
+  const [showNotes, setShowNotes] = useState(false);
+  const examples = [opening ? "Men are all alike." : openingPrompt, "They always interrupt me.", "I remember my first day."];
+  const transcript = useRef(null);
+  const input = useRef(null);
+  const [introOpen, setIntroOpen] = useState(true);
+  const [view, setView] = useState(null);
+  const [scriptOpen, setScriptOpen] = useState(false);
+  const trigger = useRef(null);
+
+  function showScript(button, line) {
+    trigger.current = button;
+    if (line || !view) setView({ line: line ?? replyLine(turns.at(-1)?.trace) });
+    setScriptOpen(true);
+  }
+
+  function hideScript() {
+    setScriptOpen(false);
+    requestAnimationFrame(() => {
+      const target = trigger.current?.isConnected ? trigger.current : input.current;
+      target.focus({ preventScroll: true });
+    });
+  }
+
   useEffect(() => {
-    if (document.querySelector(".chat-container")) {
-      scrollToBottom();
+    if (turns.at(-1) !== opening) transcript.current.scrollTop = transcript.current.scrollHeight;
+  }, [turns, opening]);
+
+  function tryLine(line) {
+    input.current.value = line;
+    // In a narrow split the script occupies the conversation's place.
+    if (scriptOpen && !input.current.getClientRects().length) {
+      setScriptOpen(false);
+      requestAnimationFrame(() => input.current.focus());
+    } else input.current.focus();
+  }
+
+  function send(event) {
+    event.preventDefault();
+    const text = input.current.value.trim();
+    if (text) {
+      const reply = session.respond(text);
+      setTurns(previous => [...previous, reply]);
+      if (view) setView({ line: replyLine(reply.trace), follow: scriptOpen });
     }
-  }, [conversation]);
+    tryLine("");
+  }
 
-  /**
-   * Handles the form submission event.
-   * @param {Event} e - The form submission event.
-   */
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    submitMessage(message);
-  };
+  function restart() {
+    setConversation({ session: createSession(script) });
+    setTurns([]);
+    if (view) setView({ line: 1, follow: scriptOpen });
+    tryLine("");
+  }
 
-  /**
-   * Handles the submission of the chat input form.
-   *
-   * Prevents the default form submission behavior, updates the conversation
-   * with the user's message, sends the message to the API, and appends the agent's
-   * response to the conversation.
-   *
-   * @param {Event} e - The form submission event.
-   * @returns {Promise<void>} A promise that resolves when the submission is complete.
-   */
-  const submitMessage = async (userInput) => {
-    // If the message is empty, do nothing.
-    if (!userInput.trim()) return;
-
-    // Clear the input immediately after user submits
-    setMessage("");
-
-    // Clear any previous errors.
-    setError(null);
-
-    // Create a new conversation entry for the user's message.
-    const userMessage = {
-      role: "user",
-      content: userInput.trim(),
-    };
-
-    // Update the conversation state by adding the user's message.
-    setConversation((prev) => [...prev, userMessage]);
-
-    // Prepare the payload for the API call.
-    // Note: In production, user_id and session_id should be uniquely generated.
-    const payload = {
-      data: {
-        message: userMessage,
-      },
-      stateful: true,
-      stream: false,
-      user_id: userId,
-      session_id: sessionId,
-      verbose: false,
-    };
-
-    try {
-      // Set loading state to true to trigger the animation.
-      setIsLoading(true);
-
-      // Send a POST request to the serverless API endpoint on Vercel.
-      const res = await fetch("/api/proxy", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      // If the server response is not OK, throw an error.
-      if (!res.ok) {
-        throw new Error(`Server error: ${res.status}`);
-      }
-
-      // Parse the JSON response from the API.
-      const data = await res.json();
-
-      // Extract the agent's reply from output_data.content.
-      // If output_data or content is missing, fall back to a default message.
-      const agentReply =
-        data.output_data && data.output_data.content
-          ? data.output_data.content
-          : "No valid response received from agent.";
-
-      // Create a new conversation entry for the agent's response.
-      const agentMessage = {
-        role: "agent",
-        content: agentReply,
-      };
-
-      // Update the conversation state by adding the agent's message.
-      setConversation((prev) => [...prev, agentMessage]);
-
-      // Clear the user input field.
-      setMessage("");
-    } catch (err) {
-      // Log the error to the console for debugging.
-      console.error("Error fetching agent response:", err);
-      // Update the error state so that the user is informed.
-      setError(err.message);
-    } finally {
-      // Reset the loading state regardless of success or error.
-      setIsLoading(false);
+  function toggleNotes() {
+    const log = transcript.current;
+    const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 1;
+    setShowNotes(shown => !shown);
+    if (atEnd && turns.length > 1) {
+      requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
     }
-  };
+  }
 
-  /**
-   * Inline styles for chat bubbles based on the message role.
-   *
-   * @type {Object}
-   * @property {Object} user - Styles for user messages (right-aligned, light green background).
-   * @property {Object} agent - Styles for agent messages (left-aligned, light gray background).
-   */
-  const bubbleStyles = {
-    user: {
-      alignSelf: "flex-end",
-      backgroundColor: "#DCF8C6",
-      color: "#000",
-      padding: "10px",
-      borderRadius: "10px 0 0 10px",
-      borderRight: "5px solid #8EDB5A",
-      margin: "0",
-      maxWidth: "80%",
-      fontSize: "12px",
-    },
-    agent: {
-      alignSelf: "flex-start",
-      backgroundColor: "#fff",
-      color: "#000",
-      padding: "10px",
-      borderRadius: "0 10px 10px 0",
-      borderLeft: "5px solid #aaf",
-      margin: "0",
-      maxWidth: "80%",
-      fontSize: "12px",
-    },
-  };
-
-  /**
-   * Handles the click event on a suggested prompt.
-   *
-   * Sets the chat input to the prompt text when clicked.
-   * Submit the prompt to the chat
-   *
-   * @param {Object} prompt - The prompt object containing text and autoSubmit flag.
-   */
-  const handlePromptClick = async (prompt) => {
-    // Set the chat input to the prompt text.
-    setMessage(prompt);
-    // Submit the prompt to the chat.
-    setTimeout(() => {
-      submitMessage(prompt);
-    }, 0); // Ensures the state has been updated before calling submitMessage
-  };
-
-  /**
-   * Handles the mouseover event on a suggested prompt.
-   * @param {*} index
-   */
-  const handlePromptMouseOver = (index) => {
-    if (!isLoading) {
-      setHoveredIndex(index);
-    }
-  };
-
-  /**
-   * Handles the mouseout event on a suggested prompt.
-   */
-  const handlePromptMouseOut = () => {
-    setHoveredIndex(null);
+  const openScript = {
+    side: "right", open: false, label: "DOCTOR script", hidden: scriptOpen,
+    controls: view ? "doctor-script" : undefined,
+    onClick: event => showScript(event.currentTarget),
   };
 
   return (
-    <div
-      style={{
-        padding: "5px",
-        width: "100vw",
-        maxWidth: "600px",
-        margin: "0 auto",
-        fontFamily: "Arial, sans-serif",
-        borderRadius: "5px",
-        border: "1px solid #ccc",
-      }}
-    >
-      {/* Descriptive header for the chat application */}
-      <div
-        className="chat-header"
-        style={{
-          marginBottom: "0px",
-          userSelect: "none",
-        }}
-      >
-        <div
-          className="chat-title"
-          style={{
-            backgroundColor: "#000",
-            color: "#fff",
-            padding: "10px",
-            borderRadius: "5px",
-            fontSize: "16px",
-            fontWeight: "bold",
-          }}
-        >
-          {chatConfig.header.title}
-        </div>
-        <div
-          className="chat-description"
-          style={{
-            padding: "10px",
-            borderRadius: "5px",
-            fontSize: "12px",
-            fontWeight: "normal",
-          }}
-        >
-          {chatConfig.header.description}
-        </div>
-      </div>
-
-      {/* Chat conversation container displaying messages in bubbles */}
-      <div
-        className="chat-container"
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          gap: "5px",
-          marginBottom: "0px",
-          height: chatConfig.maxChatHeight, // Set a fixed height for the chat container
-          overflowY: "auto", // Enable vertical scrolling
-          border: "2px solid #000", // Optional: border around the chat area
-          padding: "0px",
-          borderRadius: "5px 5px 0 0",
-          backgroundColor: "#eee",
-          width: "100%",
-        }}
-      >
-        {conversation.map((msg, index) => (
-          <div
-            key={index}
-            style={msg.role === "user" ? bubbleStyles.user : bubbleStyles.agent}
-          >
-            {msg.role === "agent" ? (
-              // Render the agent's response as Markdown.
-              <ReactMarkdown>{msg.content}</ReactMarkdown>
-            ) : (
-              // Display user messages as plain text.
-              msg.content
-            )}
+    <>
+      <Head>
+        <title>ELIZA — A Rough Idea Explorables</title>
+        <meta name="description" content="Talk to ELIZA and inspect the rules behind each reply from the 1966 DOCTOR script." />
+        <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
+      </Head>
+      <Script src="https://design-system.aroughidea.com/v2/split.js" />
+      <Header showScript={showScript} />
+      <main className="ds-split" data-intro={introOpen ? "open" : "folded"}>
+        <aside id="introduction" className="ds-dock" aria-label="About the program">
+          <div className="intro-heading">
+            <h1>ELIZA</h1>
+            <Fold side="left" open={introOpen} controls="introduction-content" label="ELIZA introduction"
+              onClick={() => setIntroOpen(open => !open)}>
+              <span className="full-name">ELIZA</span><span className="short-name">Open</span>
+            </Fold>
           </div>
-        ))}
-        {/* Dummy element to ensure the latest message is scrolled into view */}
-        <div ref={messagesEndRef} />
-      </div>
-
-      {/* Suggested Prompts Section */}
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          border: "1px solid #ccc",
-          marginBottom: "0px",
-        }}
-      >
-        <div style={{ margin: "2px", fontSize: "10px", fontStyle: "italic" }}>
-          {chatConfig.suggestedPromptsTitle}
+          <div id="introduction-content" hidden={!introOpen}>
+            <p>In 1966, Joseph Weizenbaum described a program that could play the part of a therapist. Which of your words does it actually use?</p>
+            <img className="terminal" src="/terminal.svg" alt="Illustration of a printing terminal" width="340" height="224" />
+            <div className="examples">
+              <h2>Try a line</h2>
+              {examples.map(line => <button type="button" key={line} onClick={() => tryLine(line)}>{line}</button>)}
+            </div>
+          </div>
+        </aside>
+        <div role="separator" tabIndex={0} aria-label="Width of introduction" aria-controls="introduction"
+          aria-orientation="vertical" aria-valuemin="20" aria-valuemax="45" aria-valuenow="26" />
+        <div className="workspace">
+          <section className="chat ds-chat" aria-labelledby="heading">
+            <div className="chat-head">
+              <h2 id="heading">Conversation</h2>
+              <select id="sample-picker" aria-label="Try a line" value="" onChange={e => tryLine(e.target.value)}>
+                <option value="">Try a line</option>
+                {examples.map(line => <option key={line} value={line}>{line}</option>)}
+              </select>
+              <Fold {...openScript}>
+                <span className="full-name">DOCTOR script</span><span className="short-name">Script</span>
+              </Fold>
+              <div className="chat-actions">
+                <div className="notes-setting">
+                  <button id="show-notes" className="ds-switch" type="button" role="switch"
+                    aria-checked={showNotes} aria-labelledby="show-notes-label" onClick={toggleNotes} />
+                  <label id="show-notes-label" htmlFor="show-notes">Show reasoning and references</label>
+                </div>
+                <button className="ds-button ds-button--ghost" id="restart" type="button" onClick={restart}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7" /></svg>
+                  Start over
+                </button>
+              </div>
+            </div>
+            <div ref={transcript} id="transcript" className="ds-chat-log" role="log" aria-label="Conversation with ELIZA" aria-live="polite" tabIndex="0">
+              <Reply>{script.greeting}</Reply>
+              <div id="turns" data-show-notes={showNotes}>
+                {turns.map(turn => <Exchange key={turn.trace.turn} turn={turn} openingScript={turn === opening ? script : null} showScript={showScript} />)}
+              </div>
+            </div>
+            <form id="composer" onSubmit={send}>
+              <div className="entry ds-chat-composer">
+                <input ref={input} id="message" aria-label="Message to ELIZA" placeholder="Write to ELIZA…" autoComplete="off" spellCheck={false} maxLength="300" required />
+                <button className="ds-button ds-button--primary" type="submit">
+                  Send
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+                </button>
+              </div>
+            </form>
+          </section>
+          <Fold {...openScript}><span>DOCTOR script</span></Fold>
+          {view && <ScriptPane source={source} script={script} open={scriptOpen} selection={view} select={setView}
+            close={hideScript} />}
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "2px" }}>
-          {chatConfig.suggestedPrompts.map((prompt, index) => (
-            <button
-              key={index}
-              onClick={() => handlePromptClick(prompt)}
-              onMouseOver={() => handlePromptMouseOver(index)}
-              onMouseOut={handlePromptMouseOut}
-              disabled={isLoading}
-              style={{
-                padding: "2px 4px",
-                borderRadius: "5px",
-                border: "1px solid #ccc",
-                margin: "2px",
-                backgroundColor: hoveredIndex === index ? "#ddd" : "#f4f4f4",
-                color: hoveredIndex === index ? "#000" : "#888",
-                fontSize: "12px",
-                cursor: "pointer",
-              }}
-            >
-              {prompt}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Chat input form for the user to send messages */}
-      <form onSubmit={handleSubmit} style={{ display: "flex", gap: "0px" }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 0,
-            width: "100%",
-            borderBottom: "1px solid #ccc",
-            borderLeft: "1px solid #ccc",
-            borderRight: "1px solid #ccc",
-            borderRadius: "0 0 5px 5px",
-            overflow: "hidden",
-            backgroundColor: "#fff",
-          }}
-        >
-          <input
-            type="text"
-            id="message"
-            placeholder={chatConfig.chatInputPlaceholder}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            style={{
-              flexGrow: 1,
-              padding: "10px",
-              border: "none",
-              outline: "none",
-              backgroundColor: "#fff",
-            }}
-          />
-          <button
-            type="submit"
-            aria-label="Send prompt"
-            data-testid="send-button"
-            disabled={isLoading}
-            onMouseOver={() => setIsSubmitHovered(true)}
-            onMouseOut={() => setIsSubmitHovered(false)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: "9999px",
-              transition: "opacity 0.2s ease",
-              backgroundColor: isSubmitHovered ? "#007BFF" : "#000",
-              color: isSubmitHovered ? "#fff" : "#fff",
-              height: "36px",
-              width: "36px",
-              border: "5px solid #fff",
-              cursor: isLoading ? "default" : "pointer",
-            }}
-          >
-            {!isLoading ? (
-              <svg
-                width="36px"
-                height="36px"
-                viewBox="8 8 16 16"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M15.1918 8.90615C15.6381 8.45983 16.3618 8.45983 16.8081 8.90615L21.9509 14.049C22.3972 14.4953 22.3972 15.2189 21.9509 15.6652C21.5046 16.1116 20.781 16.1116 20.3347 15.6652L17.1428 12.4734V22.2857C17.1428 22.9169 16.6311 23.4286 15.9999 23.4286C15.3688 23.4286 14.8571 22.9169 14.8571 22.2857V12.4734L11.6652 15.6652C11.2189 16.1116 10.4953 16.1116 10.049 15.6652C9.60265 15.2189 9.60265 14.4953 10.049 14.049L15.1918 8.90615Z"
-                  fill="currentColor"
-                ></path>
-              </svg>
-            ) : (
-              <svg
-                width="36px"
-                height="36px"
-                viewBox="0 0 50 50"
-                style={{ animation: "spin 1s linear infinite" }}
-              >
-                <circle
-                  cx="25"
-                  cy="25"
-                  r="20"
-                  stroke="#888"
-                  strokeWidth="12"
-                  fill="none"
-                />
-                <circle
-                  cx="25"
-                  cy="25"
-                  r="20"
-                  stroke="#fff"
-                  strokeWidth="12"
-                  strokeDasharray="31.4 31.4"
-                  fill="none"
-                />
-              </svg>
-            )}
-          </button>
-        </div>
-      </form>
-
-      {/* Tiny display of user ID and session ID */}
-      <div
-        style={{
-          marginTop: "2px",
-          fontSize: "9px",
-          color: "#999",
-          textAlign: "center",
-        }}
-      >
-        User ID: {userId} | Session ID: {sessionId}
-      </div>
-
-      {/* Display error message if one occurs */}
-      {error && (
-        <div style={{ color: "red", marginTop: "20px" }}>
-          <strong>Error:</strong> {error}
-        </div>
-      )}
-
-      {/* Define keyframes for the spin animation */}
-      <style jsx>{`
-        .chat-container::-webkit-scrollbar {
-          width: 8px; /* Make scrollbar thinner */
-        }
-        .chat-container::-webkit-scrollbar-track {
-          background: transparent;
-          border-radius: 5px; /* Ensures the track has rounded corners */
-        }
-        .chat-container::-webkit-scrollbar-thumb {
-          background-color: #ccc;
-          border-radius: 5px;
-        }
-        /* Firefox scrollbar styling */
-        .chat-container {
-          scrollbar-width: thin;
-          scrollbar-color: #ccc transparent;
-        }
-        @keyframes spin {
-          from {
-            transform: rotate(0deg);
-          }
-          to {
-            transform: rotate(360deg);
-          }
-        }
-      `}</style>
-    </div>
+      </main>
+      <footer className="ds-statusbar">
+        <p>Your words stay in this tab.</p>
+      </footer>
+    </>
   );
 }
