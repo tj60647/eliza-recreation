@@ -6,11 +6,15 @@
         "dev": "next dev",
         "build": "next build",
         "start": "next start",
-        "test": "node --test"
+        "test": "node --test",
+        "test:layout": "node scripts/check-workbench.mjs"
     },
     "dependencies": {
         "next": "13.4.0",
         "react": "18.2.0",
         "react-dom": "18.2.0"
+    },
+    "devDependencies": {
+        "playwright": "^1.65.1"
     }
 }

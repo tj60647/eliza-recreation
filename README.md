@@ -12,6 +12,7 @@ Run `npm ci`, then `npm run dev` and open [localhost:3000](http://localhost:3000
 
 - The opening exchange comes from [Weizenbaum’s paper](https://doi.org/10.1145/365153.365168). Under **Reasoning**, try the chairs variation. It runs the changed sentence as a separate first turn. Sending the same line in the conversation advances the list of questions.
 - Select “I remember my first day.” Edit it and send. Open **Rule details** to see the keyword priorities, substitutions and the part of your sentence that filled a numbered slot. **References** links to the lines in the script.
+- Click **View DOCTOR script** at the bottom left. The source opens at the line behind the latest reply. Choose **Jump to a rule** to browse, or **Plain text** to open the whole file. Each **View line** button in the rule details takes you straight to that line.
 - Choose **Start over** for a fresh session with only the greeting. Try “My bicycle.”, “Clouds.” and “Rain.” The third reply brings back the bicycle. Reload to restore the opening example.
 
 For an embed, use the same page. The header hides in an iframe and the notes start folded in short windows. This example uses a local server. The production address is [eliza.aroughidea.com](https://eliza.aroughidea.com/).
@@ -31,6 +32,14 @@ The interpreter is a JavaScript recreation. It accepts modern punctuation and cu
 ## Verification
 
 Run `npm test` for the interpreter tests and `npm run build` for a production build. [The conversation fixture](test/conversation.json) contains all 15 exchanges from the paper, as [transcribed by Hay](https://github.com/anthay/ELIZA/blob/8c8a4e96cf7d6159fef66d4ab37ded6a1755d778/src/eliza.cpp#L5009-L5066). The last exchange depends on a reply saved twelve turns earlier.
+
+### Check the workbench
+
+ELIZA uses the [v2 workbench](https://design-system.aroughidea.com/patterns/workbench/). The two panes reach the edges of the window. Only their contents scroll. Keep reading widths on individual paragraphs. Next.js inserts `#__next` inside the body, so the three rows of the frame are defined on that wrapper in [eliza.css](public/eliza.css).
+
+After a production build, run `npx playwright install chromium` once and `npm run test:layout`. The [browser check](scripts/check-workbench.mjs) measures the frame at 1280, 1440 and 1920 pixels wide. It checks the actual title and message field against the design system margin, then tests the script viewer and its phone layout. The [PR workflow](.github/workflows/checks.yml) runs these checks automatically.
+
+To check another accessible v2 workbench, pass its URL with `npm run test:layout -- <url>`. This runs only the shared frame measurements.
 
 The [restored MAD-SLIP program on CTSS](https://github.com/rupertl/eliza-ctss) is a separate historical reference. The [surviving versions differ](https://arxiv.org/html/2501.06707v1#S7). For example, in a test with tape 200, “Computers make me nervous.” drew a general prompt. The printed appendix explicitly routes COMPUTERS to COMPUTER, so a fresh session here answers “DO COMPUTERS WORRY YOU”.
 

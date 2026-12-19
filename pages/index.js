@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import Head from "next/head";
+import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import Exchange, { Reply } from "../components/Exchange";
+import ScriptPane, { replyLine } from "../components/ScriptPane";
 import { parseScript } from "../lib/script.mjs";
 import { createSession } from "../lib/eliza.mjs";
 
@@ -65,7 +67,7 @@ function Header() {
         </button>
         <ThemeButton />
       </div>
-      <dialog ref={about} aria-labelledby="about-title">
+      <dialog className="ds-dialog" ref={about} aria-labelledby="about-title">
         <h2 id="about-title">ELIZA and DOCTOR</h2>
         <p>At MIT in the 1960s, you could type a sentence at a terminal and read the computer’s reply on paper.
           The drawing here illustrates a printing terminal. You can read Weizenbaum’s description of the
@@ -75,7 +77,7 @@ function Header() {
           Try changing that word and see what happens.</p>
         <p>This recreation runs <a href="/DOCTOR.txt" target="_blank" rel="noreferrer">Anthony Hay’s transcription of the published script</a> in
           your browser. Open Reasoning under a reply to follow the rules it used.</p>
-        <form method="dialog"><button className="ds-button ds-button--primary">Close</button></form>
+        <form method="dialog" className="ds-dialog-actions"><button className="ds-button ds-button--primary">Close</button></form>
       </dialog>
     </header>
   );
@@ -90,6 +92,22 @@ export default function Home({ source }) {
   const [turns, setTurns] = useState([opening]);
   const transcript = useRef(null);
   const input = useRef(null);
+  const [view, setView] = useState(null);
+  const trigger = useRef(null);
+  const scriptToggle = useRef(null);
+
+  function showScript(button, line) {
+    trigger.current = button;
+    setView({ line });
+  }
+
+  function hideScript() {
+    setView(null);
+    requestAnimationFrame(() => {
+      const target = trigger.current?.isConnected ? trigger.current : scriptToggle.current;
+      target.focus({ preventScroll: true });
+    });
+  }
 
   useEffect(() => {
     if (turns.at(-1) !== opening) transcript.current.scrollTop = transcript.current.scrollHeight;
@@ -97,7 +115,11 @@ export default function Home({ source }) {
 
   function tryLine(line) {
     input.current.value = line;
-    input.current.focus();
+    // In a narrow split the script occupies the conversation's place.
+    if (view && !input.current.getClientRects().length) {
+      setView(null);
+      requestAnimationFrame(() => input.current.focus());
+    } else input.current.focus();
   }
 
   function send(event) {
@@ -106,6 +128,7 @@ export default function Home({ source }) {
     if (text) {
       const reply = session.respond(text);
       setTurns(previous => [...previous, reply]);
+      if (view) setView({ line: replyLine(reply.trace), follow: true });
     }
     tryLine("");
   }
@@ -113,6 +136,7 @@ export default function Home({ source }) {
   function restart() {
     setConversation({ session: createSession(script) });
     setTurns([]);
+    if (view) setView({ line: 1, follow: true });
     tryLine("");
   }
 
@@ -123,9 +147,10 @@ export default function Home({ source }) {
         <meta name="description" content="Talk to ELIZA and inspect the rules behind each reply from the 1966 DOCTOR script." />
         <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
       </Head>
+      <Script src="https://design-system.aroughidea.com/v2/split.js" />
       <Header />
-      <main>
-        <aside aria-label="About the program">
+      <main className="ds-split">
+        <aside id="introduction" className="ds-dock" aria-label="About the program">
           <div className="intro">
             <h1>ELIZA</h1>
             <p>In 1966, Joseph Weizenbaum described a program that could play the part of a therapist. Which of your words does it actually use?</p>
@@ -136,36 +161,49 @@ export default function Home({ source }) {
             {examples.map(line => <button type="button" key={line} onClick={() => tryLine(line)}>{line}</button>)}
           </div>
         </aside>
-        <section className="chat" aria-labelledby="heading">
-          <div className="chat-head">
-            <h2 id="heading">Conversation</h2>
-            <select id="sample-picker" aria-label="Try a line" value="" onChange={e => tryLine(e.target.value)}>
-              <option value="">Try a line</option>
-              {examples.map(line => <option key={line} value={line}>{line}</option>)}
-            </select>
-            <button className="ds-button ds-button--ghost" id="restart" type="button" onClick={restart}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7" /></svg>
-              Start over
-            </button>
-          </div>
-          <div ref={transcript} id="transcript" role="log" aria-label="Conversation with ELIZA" aria-live="polite" tabIndex="0">
-            <Reply>{script.greeting}</Reply>
-            <div id="turns">
-              {turns.map(turn => <Exchange key={turn.trace.turn} turn={turn} openingScript={turn === opening ? script : null} />)}
-            </div>
-          </div>
-          <form id="composer" onSubmit={send}>
-            <div className="entry">
-              <input ref={input} id="message" aria-label="Message to ELIZA" placeholder="Write to ELIZA…" autoComplete="off" spellCheck={false} maxLength="300" required />
-              <button className="ds-button ds-button--primary" type="submit">
-                Send
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+        <div role="separator" tabIndex={0} aria-label="Width of introduction" aria-controls="introduction"
+          aria-orientation="vertical" aria-valuemin="20" aria-valuemax="45" aria-valuenow="26" />
+        <div className="workspace">
+          <section className="chat ds-chat" aria-labelledby="heading">
+            <div className="chat-head">
+              <h2 id="heading">Conversation</h2>
+              <select id="sample-picker" aria-label="Try a line" value="" onChange={e => tryLine(e.target.value)}>
+                <option value="">Try a line</option>
+                {examples.map(line => <option key={line} value={line}>{line}</option>)}
+              </select>
+              <button className="ds-button ds-button--ghost" id="restart" type="button" onClick={restart}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7" /></svg>
+                Start over
               </button>
             </div>
-            <p className="ds-label">Running the 1966 DOCTOR script. Your words stay in this tab.</p>
-          </form>
-        </section>
+            <div ref={transcript} id="transcript" className="ds-chat-log" role="log" aria-label="Conversation with ELIZA" aria-live="polite" tabIndex="0">
+              <Reply>{script.greeting}</Reply>
+              <div id="turns">
+                {turns.map(turn => <Exchange key={turn.trace.turn} turn={turn} openingScript={turn === opening ? script : null} showScript={showScript} />)}
+              </div>
+            </div>
+            <form id="composer" onSubmit={send}>
+              <div className="entry ds-chat-composer">
+                <input ref={input} id="message" aria-label="Message to ELIZA" placeholder="Write to ELIZA…" autoComplete="off" spellCheck={false} maxLength="300" required />
+                <button className="ds-button ds-button--primary" type="submit">
+                  Send
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+                </button>
+              </div>
+            </form>
+          </section>
+          {view && <ScriptPane source={source} script={script} view={view} close={hideScript} />}
+        </div>
       </main>
+      <footer className="ds-statusbar">
+        <button type="button" ref={scriptToggle} className="ds-button" aria-expanded={!!view}
+          aria-controls={view ? "doctor-script" : undefined}
+          onClick={event => view ? hideScript() : showScript(event.currentTarget, replyLine(turns.at(-1)?.trace))}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16" /></svg>
+          {view ? "Hide" : "View"} DOCTOR script
+        </button>
+        <p>Your words stay in this tab.</p>
+      </footer>
     </>
   );
 }

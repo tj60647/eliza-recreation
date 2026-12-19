@@ -8,15 +8,18 @@ Updated 2026-12-18
 
 The branch runs [the published DOCTOR script](public/DOCTOR.txt) in the browser. The [interpreter](lib/eliza.mjs) records the rules behind each reply. The conversation stays in tab memory. The old proxy, user and session identifiers, configuration file and unused dependencies are gone from this branch. No keys are needed. No changes have been made to the host platform.
 
+TJ’s layout review on 2026-12-18 led to a full-window v2 workbench. Keep the large ELIZA title, drawing and examples on the left. The divider can be dragged or moved with the keyboard. The transcript scrolls independently, leaving the composer and **View DOCTOR script** visible. The script can sit beside the conversation or take its place in a narrow pane.
+
 [Production](https://eliza.aroughidea.com/) still runs `main` at `0f27c46` from [PR #4](https://github.com/tj60647/eliza-recreation/pull/4). Its greeting claims DOCTOR is running, but the proxy returns a fixed rebuilding notice. Checked 2026-12-18. The repo and Vercel project were renamed `eliza-recreation` on 2026-12-02. The Vercel project has no environment variables and its only configured custom domain is `eliza.aroughidea.com`.
 
 ## Next step
 
-Review the [PR preview](https://github.com/tj60647/eliza-recreation/pull/5) with TJ from `F:\repos\eliza-recreation\`. Check whether the first explanation should stay open by default and how the example fits in Explorables. TJ owns the merge decision. After approval and a merge, check the production page and the embed in the intended host. The host integration is still ahead.
+Review the full-width [PR preview](https://github.com/tj60647/eliza-recreation/pull/5) and script viewer with TJ from `F:\repos\eliza-recreation\`. TJ owns the merge decision. After approval and a merge, check the production page and the embed in the intended host. The host integration is still ahead.
 
 1. Try “Chairs are all alike.” under the opening reply. Both sentences run as first turns. The same ALIKE rule leads to DIT and “IN WHAT WAY”. Type the line into the conversation instead to get the next question.
 2. Send “I remember my first day.” Open **Reasoning**, **Rule details** and **References** to see why REMEMBER won, which words changed and the matching script lines.
 3. Choose **Start over**. Send “My bicycle.”, “Clouds.” and “Rain.” The third reply recalls a line saved on the first turn. Reload to restore the published opening.
+4. Click **View DOCTOR script** at the bottom left. Try **Jump to a rule**, a **View line** button in the rule details, and the plain-text file. On a wide screen, leave the script open and send a line to follow the next reply.
 
 ## Design decisions
 
@@ -36,6 +39,7 @@ TJ approved using the January 1966 appendix with a browser interpreter. [Anthony
 - During development, 358 inputs in one conversation matched Hay’s C++ interpreter using the same script. This separate comparison included keyword entries, different wordings, repeats and fallback behavior.
 - Ran the [restored MAD-SLIP program on CTSS](https://github.com/rupertl/eliza-ctss) separately with tapes 100 and 200. [The surviving versions differ](https://arxiv.org/html/2501.06707v1#S7). Tape 100 answered the opening through ARE. Tape 200 gave “IN WHAT WAY” but missed the plural in “Computers make me nervous.” The printed COMPUTERS alias determines the answer here.
 - Checked the built page in Chromium at phone, tablet, landscape and desktop sizes and inside a 600 × 400 iframe. Verified the published conversation, isolated chairs variation, draft preservation, reset, theme, source links and absence of chat requests.
+- The [PR checks](.github/workflows/checks.yml) include `npm run test:layout`. They measure the workbench and the margins around its contents. Preserve this check when changing the layout. The [README](README.md) explains how to run the frame check against other workbenches.
 
 ## Project history
 

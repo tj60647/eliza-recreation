@@ -11,14 +11,14 @@ const initialize = `
 
 export default function Document() {
   return (
-    <Html lang="en">
+    <Html lang="en" data-ds-page="tool">
       <Head>
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <script dangerouslySetInnerHTML={{ __html: initialize }} />
         <link rel="stylesheet" href="https://design-system.aroughidea.com/v2/index.css" />
         <link rel="stylesheet" href="/eliza.css" />
       </Head>
-      <body data-ds-page="tool">
+      <body>
         <Main />
         <NextScript />
       </body>

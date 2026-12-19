@@ -1,0 +1,114 @@
+// Pass another v2 workbench URL to reuse just the frame checks.
+// Without an argument, test ELIZA's production build and script viewer.
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
+import next from "next";
+import { chromium } from "playwright";
+
+async function checkFrame(page, width, height) {
+  await page.setViewportSize({ width, height });
+  const bounds = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const rect = selector => document.querySelector(selector).getBoundingClientRect();
+    const split = rect(".ds-split");
+    const header = rect(".ds-topbar");
+    const footer = rect(".ds-statusbar");
+    const first = rect(".ds-split > :first-child");
+    const last = rect(".ds-split > :last-child");
+    const root = document.documentElement;
+    return {
+      tool: root.dataset.dsPage, width: root.scrollWidth, height: root.scrollHeight,
+      left: first.left, right: last.right, top: header.top, bottom: footer.bottom,
+      gapAbove: split.top - header.bottom, gapBelow: footer.top - split.bottom,
+    };
+  });
+  assert.deepEqual(bounds, {
+    tool: "tool", width, height, left: 0, right: width, top: 0, bottom: height,
+    gapAbove: 0, gapBelow: 0,
+  }, `The workbench must fill the window at ${width} × ${height}`);
+  console.log(`Full workbench at ${width} × ${height}`);
+}
+
+async function checkEliza(page) {
+  // A full-width wrapper can still hide a centered reading column inside.
+  const geometry = await page.evaluate(() => {
+    const margin = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ds-margin"));
+    const intro = document.querySelector("#introduction");
+    return {
+      margin, left: document.querySelector("h1").getBoundingClientRect().left,
+      right: innerWidth - document.querySelector(".entry").getBoundingClientRect().right,
+      introOverflow: intro.scrollHeight - intro.clientHeight,
+    };
+  });
+  assert.ok(geometry.left <= geometry.margin && geometry.right <= geometry.margin, JSON.stringify(geometry));
+  assert.equal(geometry.introOverflow, 0);
+}
+
+async function checkScript(page) {
+  const divider = page.getByRole("separator");
+  const intro = page.locator("#introduction");
+  const before = await intro.boundingBox();
+  await page.waitForFunction(() => document.querySelector(".ds-split").style.gridTemplateColumns);
+  await divider.press("ArrowRight");
+  assert.ok((await intro.boundingBox()).width > before.width);
+  await divider.press("ArrowLeft");
+
+  const input = page.locator("#message");
+  const toggle = page.getByRole("button", { name: "View DOCTOR script" });
+  const current = page.locator("#doctor-script [aria-current]");
+  await input.fill("An unfinished line");
+  await toggle.click();
+  const file = readFileSync(new URL("../public/DOCTOR.txt", import.meta.url), "utf8");
+  assert.equal((await page.locator("#doctor-script pre").textContent()).trimEnd(), file.trimEnd());
+  assert.equal((await current.textContent()).trim(), "(IN WHAT WAY)");
+  await page.getByLabel("Jump to a rule").selectOption({ label: "ALIKE" });
+  assert.match(await current.textContent(), /ALIKE 10/);
+  await page.keyboard.press("Escape");
+  assert.equal(await input.inputValue(), "An unfinished line");
+  await input.fill("I remember my first day.");
+  await toggle.click();
+  await input.press("Enter");
+  await page.locator('#doctor-script [aria-current][data-number="54"]').waitFor();
+  assert.match(await current.textContent(), /DO YOU OFTEN THINK OF 4/);
+  await page.getByRole("button", { name: "Close script" }).click();
+  await page.locator(".reasoning > summary").last().click();
+  await page.locator(".trace > summary").last().click();
+  await page.getByRole("button", { name: "View line 52", exact: true }).click();
+  assert.match(await current.textContent(), /REMEMBER 5/);
+  await page.keyboard.press("Escape");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toggle.click();
+  assert.equal(await input.isVisible(), false);
+  await page.keyboard.press("Escape");
+  assert.equal(await input.isVisible(), true);
+  assert.equal(await page.locator("article").count(), 2);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  console.log("Divider, script navigation, reply tracking, draft and phone checks passed");
+}
+
+const external = process.argv[2];
+const app = external ? null : next({ dev: false });
+let server, browser;
+try {
+  let url = external;
+  if (app) {
+    await app.prepare();
+    server = createServer(app.getRequestHandler());
+    await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+    url = `http://127.0.0.1:${server.address().port}/`;
+  }
+  browser = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"] });
+  const page = await browser.newPage();
+  await page.goto(url);
+  for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1080]]) {
+    await checkFrame(page, width, height);
+    if (app) await checkEliza(page);
+  }
+  if (app) await checkScript(page);
+} finally {
+  await browser?.close();
+  server?.close();
+  await app?.close();
+}

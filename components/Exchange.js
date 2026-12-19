@@ -12,7 +12,16 @@ export function Reply({ children }) {
   return <div className="line machine"><span>ELIZA</span><samp>{children}</samp></div>;
 }
 
-function RuleDetails({ trace, onToggle }) {
+function LineButton({ line, showScript }) {
+  return (
+    <button className="ds-button ds-button--ghost source-line" type="button"
+      onClick={event => showScript(event.currentTarget, line)}>
+      View line {line}
+    </button>
+  );
+}
+
+function RuleDetails({ trace, onToggle, showScript }) {
   const memory = trace.stored ?? trace.recalled;
   return (
     <details className="trace" onToggle={onToggle}>
@@ -27,13 +36,15 @@ function RuleDetails({ trace, onToggle }) {
         {trace.clause && <><dt>Words for matching</dt><dd>{trace.clause}</dd></>}
         {trace.steps.map((step, i) => (
           <Fragment key={i}>
-            <dt>{step.key} · line {step.line}</dt>
+            <dt>{step.key} <LineButton line={step.line} showScript={showScript} /></dt>
             {!step.pattern ? (
               <dd>{trace.steps[i + 1] ? `Go to ${trace.steps[i + 1].key}` : "No matching pattern"}</dd>
             ) : (
               <>
                 <dd>Pattern <code>({step.pattern})</code></dd>
-                <dd>Choice {step.index + 1} of {step.count} <code>({step.template})</code></dd>
+                <dd>Choice {step.index + 1} of {step.count} <code>({step.template})</code>{" "}
+                  <LineButton line={step.templateLine} showScript={showScript} />
+                </dd>
                 {step.slots.map((text, index) => step.template.split(/[() ]/).includes(String(index + 1)) &&
                   <dd key={index}>Part {index + 1} → {text || "(empty)"}</dd>
                 )}
@@ -45,7 +56,7 @@ function RuleDetails({ trace, onToggle }) {
         ))}
         {trace.unmatched && <><dt>Built-in prompt</dt><dd>Counter {trace.limit} of 4</dd></>}
         {memory && <>
-          <dt>{trace.recalled ? "Recalled from" : "Saved on"} turn {memory.turn} · line {memory.line}</dt>
+          <dt>{trace.recalled ? "Recalled from" : "Saved on"} turn {memory.turn} <LineButton line={memory.line} showScript={showScript} /></dt>
           {trace.recalled && <dd>You wrote “{memory.input}”</dd>}
           <dd>Memory {memory.choice + 1} of 4 <code>({memory.template})</code></dd>
           <dd>{memory.response}</dd>
@@ -69,7 +80,7 @@ function showNote(event) {
   if (offset > 0) transcript.scrollTop += offset;
 }
 
-export default function Exchange({ turn, openingScript }) {
+export default function Exchange({ turn, openingScript, showScript }) {
   const [variation, setVariation] = useState(null);
   const reasoning = useRef(null);
   useEffect(() => {
@@ -102,7 +113,7 @@ export default function Exchange({ turn, openingScript }) {
                 {variation ? "Restore the original line" : "Try “Chairs are all alike.”"}
               </button>
             )}
-            <RuleDetails trace={trace} onToggle={showNote} />
+            <RuleDetails trace={trace} onToggle={showNote} showScript={showScript} />
           </div>
         </details>
         <details className="references" onToggle={showNote}>
