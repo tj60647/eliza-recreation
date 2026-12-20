@@ -8,7 +8,7 @@ import Fold from "../components/Fold";
 import ScriptPane, { replyLine } from "../components/ScriptPane";
 import { parseScript } from "../lib/script.mjs";
 import { createSession } from "../lib/eliza.mjs";
-import { doctorSource } from "../lib/notes.mjs";
+import { doctorSource, paper } from "../lib/notes.mjs";
 
 const openingPrompt = "Computers make me nervous.";
 
@@ -81,7 +81,7 @@ function Header({ showScript }) {
         <details className="about-version">
           <summary>Which version is this?</summary>
           <p>This page follows the rules in{" "}
-            <a href="https://courses.cs.umbc.edu/331/papers/eliza.january1966.html" target="_blank" rel="noreferrer">Weizenbaum’s 1966 paper</a>.
+            <a href={paper} target="_blank" rel="noreferrer">Weizenbaum’s 1966 paper</a>.
             A <a href="https://github.com/tj60647/eliza-recreation/blob/60f13330bd90046f0a946287d5dd5665190ca287/lib/eliza.mjs" target="_blank" rel="noreferrer">JavaScript interpreter</a>{" "}
             in your browser runs <a href={doctorSource} target="_blank" rel="noreferrer">Anthony Hay’s transcription of DOCTOR</a>.</p>
           <p>The <a href={`${doctorSource}#L150-L161`} target="_blank" rel="noreferrer">rule for “computers”</a>{" "}
@@ -199,7 +199,7 @@ export default function Home({ source }) {
             </Fold>
           </div>
           <div id="introduction-content" hidden={!introOpen}>
-            <p>In 1966, Joseph Weizenbaum described a program that could play the part of a therapist. Which of your words does it actually use?</p>
+            <p>In 1966, Joseph Weizenbaum <a href={paper} target="_blank" rel="noreferrer">described a program</a> that could play the part of a therapist. Which of your words does it actually use?</p>
             <img className="terminal" src="/terminal.svg" alt="Illustration of a printing terminal" width="340" height="224" />
             <div className="examples">
               <h2>Try a line</h2>
@@ -235,7 +235,7 @@ export default function Home({ source }) {
             <div ref={transcript} id="transcript" className="ds-chat-log" role="log" aria-label="Conversation with ELIZA" aria-live="polite" tabIndex="0">
               <Reply>{script.greeting}</Reply>
               <div id="turns" data-show-notes={showNotes}>
-                {turns.map(turn => <Exchange key={turn.trace.turn} turn={turn} openingScript={turn === opening ? script : null} showScript={showScript} />)}
+                {turns.map((turn, i) => <Exchange key={turn.trace.turn} turn={turn} earlier={turns.slice(0, i)} openingScript={turn === opening ? script : null} showScript={showScript} />)}
               </div>
             </div>
             <form id="composer" onSubmit={send}>

@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { createSession } from "../lib/eliza.mjs";
-import { explain, references } from "../lib/notes.mjs";
+import { reasoning as steps, references } from "../lib/notes.mjs";
 
 const alternatePrompt = "Computers make me happy.";
 
@@ -82,7 +82,7 @@ function showNote(event) {
   if (offset > 0) transcript.scrollTop += offset;
 }
 
-export default function Exchange({ turn, openingScript, showScript }) {
+export default function Exchange({ turn, earlier, openingScript, showScript }) {
   const [variation, setVariation] = useState(null);
   const reasoning = useRef(null);
   useEffect(() => {
@@ -107,9 +107,12 @@ export default function Exchange({ turn, openingScript, showScript }) {
         <details className="reasoning" ref={reasoning} onToggle={showNote}>
           <summary>Reasoning</summary>
           <div className="annotation">
-            <p>{explain(exchange)}{openingScript && (variation
-              ? " The question stayed the same. Only “Computers” mattered to this rule."
-              : " Would the question change if you replaced “nervous” with “happy”?")}</p>
+            <ol className="steps">
+              {steps(exchange, variation ? [] : earlier).map(step => <li key={step}>{step}</li>)}
+            </ol>
+            {openingScript && <p>{variation
+              ? "The question stayed the same. Only “Computers” mattered to this rule."
+              : "Would the question change if you replaced “nervous” with “happy”?"}</p>}
             {openingScript && (
               <button className="variation" type="button" onClick={toggleVariation}>
                 {variation ? "Restore the original line" : `Try “${alternatePrompt}”`}

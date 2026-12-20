@@ -306,6 +306,9 @@ details[open] > summary::before { transform: translateY(-15%) rotate(45deg); }
 }
 
 .annotation p { max-width: 64ch; }
+.annotation .steps { max-width: 64ch; margin: 0; padding-left: var(--ds-space-5); }
+.annotation .steps li + li { margin-top: var(--ds-space-1); }
+.annotation .steps + p { margin-top: var(--ds-space-2); }
 .trace { margin-top: var(--ds-space-2); font-size: var(--ds-type-ui); }
 .trace dl { margin: 0 0 var(--ds-space-3); }
 .trace dt {
