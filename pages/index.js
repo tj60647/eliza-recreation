@@ -5,10 +5,11 @@ import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import Exchange, { Reply } from "../components/Exchange";
 import Fold from "../components/Fold";
+import History from "../components/History";
 import ScriptPane, { replyLine } from "../components/ScriptPane";
 import { parseScript } from "../lib/script.mjs";
 import { createSession } from "../lib/eliza.mjs";
-import { doctorSource, paper } from "../lib/notes.mjs";
+import { doctorSource } from "../lib/notes.mjs";
 
 const openingPrompt = "Computers make me nervous.";
 
@@ -48,9 +49,7 @@ function ThemeButton() {
   );
 }
 
-function Header({ showScript }) {
-  const about = useRef(null);
-  const aboutButton = useRef(null);
+function Header({ openAbout }) {
   return (
     <header className="ds-topbar">
       <a className="ds-brand" href="https://aroughidea.com/" aria-label="A Rough Idea">
@@ -65,54 +64,61 @@ function Header({ showScript }) {
       <span className="ds-crumb-sep" aria-hidden="true">/</span>
       <span className="ds-crumb" aria-current="page">ELIZA</span>
       <div className="ds-tools">
-        <button ref={aboutButton} className="ds-button ds-button--ghost" type="button" aria-label="About ELIZA" onClick={() => about.current.showModal()}>
+        <button className="ds-button ds-button--ghost" type="button" aria-label="About ELIZA" onClick={openAbout}>
           About<span> ELIZA</span>
         </button>
         <ThemeButton />
       </div>
-      <dialog className="ds-dialog" ref={about} aria-labelledby="about-title">
-        <h2 id="about-title">ELIZA and DOCTOR</h2>
-        <p>Joseph Weizenbaum created ELIZA at MIT in the 1960s. A set of written rules called DOCTOR
-          let the program play the role of a therapist.</p>
-        <p>When you say “Computers make me nervous,” ELIZA asks “DO COMPUTERS WORRY YOU”.
-          It sounds as though ELIZA noticed how you felt. But the word that triggered the question was “computers”.</p>
-        <p>Turn on <strong>Show reasoning and references</strong>. Under <strong>Reasoning</strong>,
-          try changing “nervous” to “happy”. Does the question still fit?</p>
-        <details className="about-version">
-          <summary>Which version is this?</summary>
-          <p>This page follows the rules in{" "}
-            <a href={paper} target="_blank" rel="noreferrer">Weizenbaum’s 1966 paper</a>.
-            A <a href="https://github.com/tj60647/eliza-recreation/blob/60f13330bd90046f0a946287d5dd5665190ca287/lib/eliza.mjs" target="_blank" rel="noreferrer">JavaScript interpreter</a>{" "}
-            in your browser runs <a href={doctorSource} target="_blank" rel="noreferrer">Anthony Hay’s transcription of DOCTOR</a>.</p>
-          <p>The <a href={`${doctorSource}#L150-L161`} target="_blank" rel="noreferrer">rule for “computers”</a>{" "}
-            points to six questions listed under “computer”. The first is “DO COMPUTERS WORRY YOU”.</p>
-          <p>A separate project runs the <a href="https://github.com/rupertl/eliza-ctss" target="_blank" rel="noreferrer">restored ELIZA program</a>{" "}
-            on an emulator, a virtual copy of MIT’s computer. In our test with the same opening sentence,
-            that version gave a general reply without mentioning computers.</p>
-          <p>The drawing illustrates a printing terminal like the one Weizenbaum described. You typed a message
-            and read the reply on paper.</p>
-        </details>
-        <form method="dialog" className="ds-dialog-actions">
-          <button className="ds-button ds-button--ghost">Close</button>
-          <button type="button" className="ds-button ds-button--primary" onClick={() => {
-            about.current.close();
-            showScript(aboutButton.current);
-          }}>View DOCTOR script</button>
-        </form>
-      </dialog>
     </header>
+  );
+}
+
+function About({ about, showScript }) {
+  return (
+    <dialog className="ds-dialog about" ref={about} aria-labelledby="about-title">
+      <div className="about-heading">
+        <h2 id="about-title">ELIZA and DOCTOR</h2>
+        <button type="button" className="ds-button ds-button--ghost" onClick={() => about.current.close()}>Close</button>
+      </div>
+      <History />
+      <details className="about-version">
+        <summary>Which version is this?</summary>
+        <p>This recreation follows the DOCTOR rules printed in the 1966 appendix.
+          A <a href="https://github.com/tj60647/eliza-recreation/blob/main/lib/eliza.mjs" target="_blank" rel="noreferrer">JavaScript interpreter</a>{" "}
+          in your browser runs <a href={doctorSource} target="_blank" rel="noreferrer">Anthony Hay’s transcription of DOCTOR</a>.</p>
+        <p>The <a href={`${doctorSource}#L150-L161`} target="_blank" rel="noreferrer">rule for “computers”</a>{" "}
+          points to six questions listed under “computer”. The first is “DO COMPUTERS WORRY YOU”.</p>
+        <p>A separate project runs the <a href="https://github.com/rupertl/eliza-ctss" target="_blank" rel="noreferrer">restored ELIZA program</a>{" "}
+          on an emulator, a virtual copy of MIT’s computer. In our test with the same opening sentence,
+          that version gave a general reply without mentioning computers.</p>
+        <p>The drawing illustrates a printing terminal like the one Weizenbaum described. You typed a message
+          and read the reply on paper.</p>
+      </details>
+      <form method="dialog" className="ds-dialog-actions">
+        <button className="ds-button ds-button--ghost">Back to conversation</button>
+        <button type="button" className="ds-button ds-button--primary" onClick={showScript}>View DOCTOR script</button>
+      </form>
+    </dialog>
   );
 }
 
 export default function Home({ source }) {
   const [script] = useState(() => parseScript(source));
+  const [lines] = useState(() => source.split("\n"));
+  const about = useRef(null);
+  const aboutButton = useRef(null);
+  function openAbout(event) {
+    aboutButton.current = event.currentTarget;
+    about.current.showModal();
+    about.current.scrollTop = 0;
+  }
   const [{ session, opening }, setConversation] = useState(() => {
     const session = createSession(script);
     return { session, opening: session.respond(openingPrompt) };
   });
   const [turns, setTurns] = useState([opening]);
   const [showNotes, setShowNotes] = useState(false);
-  const examples = [opening ? "Professors are all alike." : openingPrompt, "They always interrupt me.", "I remember my first day."];
+  const examples = ["I remember my first day.", opening ? "Professors are all alike." : openingPrompt, "They always interrupt me."];
   const transcript = useRef(null);
   const input = useRef(null);
   const [introOpen, setIntroOpen] = useState(true);
@@ -188,7 +194,11 @@ export default function Home({ source }) {
         <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
       </Head>
       <Script src="https://design-system.aroughidea.com/v2/split.js" />
-      <Header showScript={showScript} />
+      <Header openAbout={openAbout} />
+      <About about={about} showScript={() => {
+        about.current.close();
+        showScript(aboutButton.current);
+      }} />
       <main className="ds-split" data-intro={introOpen ? "open" : "folded"}>
         <aside id="introduction" className="ds-dock" aria-label="About the program">
           <div className="intro-heading">
@@ -199,7 +209,9 @@ export default function Home({ source }) {
             </Fold>
           </div>
           <div id="introduction-content" hidden={!introOpen}>
-            <p>In 1966, Joseph Weizenbaum <a href={paper} target="_blank" rel="noreferrer">described a program</a> that could play the part of a therapist. Which of your words does it actually use?</p>
+            <p>Joseph Weizenbaum’s ELIZA could play a therapist.
+              This recreation runs DOCTOR, the rules he published in 1966.{" "}
+              <button type="button" className="history-link" onClick={openAbout}>Why a therapist?</button></p>
             <img className="terminal" src="/terminal.svg" alt="Illustration of a printing terminal" width="340" height="224" />
             <div className="examples">
               <h2>Try a line</h2>
@@ -213,6 +225,7 @@ export default function Home({ source }) {
           <section className="chat ds-chat" aria-labelledby="heading">
             <div className="chat-head">
               <h2 id="heading">Conversation</h2>
+              <button type="button" className="history-link" onClick={openAbout}>About ELIZA</button>
               <select id="sample-picker" aria-label="Try a line" value="" onChange={e => tryLine(e.target.value)}>
                 <option value="">Try a line</option>
                 {examples.map(line => <option key={line} value={line}>{line}</option>)}
@@ -235,7 +248,9 @@ export default function Home({ source }) {
             <div ref={transcript} id="transcript" className="ds-chat-log" role="log" aria-label="Conversation with ELIZA" aria-live="polite" tabIndex="0">
               <Reply>{script.greeting}</Reply>
               <div id="turns" data-show-notes={showNotes}>
-                {turns.map((turn, i) => <Exchange key={turn.trace.turn} turn={turn} earlier={turns.slice(0, i)} openingScript={turn === opening ? script : null} showScript={showScript} />)}
+                {turns.map(turn => <Exchange key={turn.trace.turn} turn={turn} lines={lines}
+                  openingScript={turn === opening ? script : null} showScript={showScript}
+                  enableNotes={() => setShowNotes(true)} />)}
               </div>
             </div>
             <form id="composer" onSubmit={send}>

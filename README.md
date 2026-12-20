@@ -10,9 +10,10 @@ This A Rough Idea explorable lets you talk to ELIZA and inspect what happened. I
 
 Run `npm ci`, then `npm run dev` and open [localhost:3000](http://localhost:3000/). No keys or environment variables are needed.
 
-- **Show reasoning and references** starts off. Switch it on beside **Start over**. Under **Reasoning**, try “Computers make me happy.” as a separate first turn. Sending the same line in the conversation advances the list of questions.
+- Select **Why this reply?** under the latest reply. This turns on **Show reasoning and references** for the conversation. In the opening example, try “Computers make me happy.” as a separate first turn. Sending the same line in the conversation advances the list of questions.
 - Under **Try a line**, select “Professors are all alike.” and send it. ELIZA asks “IN WHAT WAY”. Open **Rule details** to see how “alike” led to that question.
-- Select “I remember my first day.” Edit it and send. Open **Rule details** to see the keyword priorities, substitutions and the part of your sentence that filled a numbered slot. **References** links to the lines in the script.
+- Send “I remember my first day.” Open **Why this reply?** and **Step through the code**. Follow the changes from I to YOU and MY to YOUR. On line 53, the first part is empty. The fourth part is YOUR FIRST DAY. The 4 on line 54 copies those words into the reply. **Back** and **Replay** leave the conversation alone. **Rule details** gives the full record and **References** links to the sources.
+- In the script pane, expand **How to read this script** for a guide to the parentheses, numbers and other symbols. Choose **Why a therapist?** or **About ELIZA** to explore the design, other scripts and how researchers studied the conversation. The [page audit](docs/page-audit.md) includes a short exercise to try with a first-time reader.
 - Select the **DOCTOR script** strip on the right edge. The source opens at the line behind the latest reply. Choose **Jump to a rule** to browse, or **Plain text** to open the whole file. Each **View line** button in the rule details takes you straight to that line.
 - Use **‹ Fold** beside ELIZA or **Fold ›** beside DOCTOR script to make more room for the conversation. Click a labeled strip to reopen the pane at the same divider width or script position. Sending another message moves the script to the new reply. On narrow screens, reopen the panes from the ELIZA and Conversation headings.
 - Choose **Start over** for a fresh session with only the greeting. Try “My bicycle.”, “Clouds.” and “Rain.” The third reply brings back the bicycle. Reload to restore the opening example.
@@ -29,7 +30,7 @@ For an embed, use the same page. The header hides in an iframe and the notes sta
 
 The target is the script printed in the January 1966 *Communications of the ACM* appendix. The file is an unmodified copy of [Anthony Hay’s transcription](https://github.com/anthay/ELIZA/blob/8c8a4e96cf7d6159fef66d4ab37ded6a1755d778/scripts/ELIZA-script-DOCTOR-original-1966-CACM-appendix.txt). His header explains six duplicated lines in the printing, preserved as comments. The script retains the published spelling, including “APOLIGIZE”.
 
-The interpreter is a JavaScript recreation. It accepts modern punctuation and curly apostrophes and limits a message to 300 characters. The terminal illustration is original artwork. Weizenbaum [described a remotely connected typewriter](https://courses.cs.umbc.edu/331/papers/eliza.january1966.html).
+The interpreter is a JavaScript recreation. It accepts modern punctuation and curly apostrophes and limits a message to 300 characters. The terminal illustration is original artwork. Weizenbaum [described a remotely connected typewriter](https://courses.cs.umbc.edu/undergraduate/CMSC471/papers/weizenbaum.eliza.1966.pdf).
 
 ## Verification
 
@@ -39,7 +40,7 @@ Run `npm test` for the interpreter tests and `npm run build` for a production bu
 
 ELIZA uses the [v2 workbench](https://design-system.aroughidea.com/patterns/workbench/). The two panes reach the edges of the window. Only their contents scroll. Keep reading widths on individual paragraphs. Next.js inserts `#__next` inside the body, so the three rows of the frame are defined on that wrapper in [eliza.css](public/eliza.css).
 
-After a production build, run `npx playwright install chromium` once and `npm run test:layout`. The [browser check](scripts/check-workbench.mjs) measures the frame at 1280, 1440 and 1920 pixels wide. It checks the actual title and message field against the design system margin, then tests the script viewer and its phone layout. The [PR workflow](.github/workflows/checks.yml) runs these checks automatically.
+After a production build, run `npx playwright install chromium` once and `npm run test:layout`. The [browser check](scripts/check-workbench.mjs) measures the frame at 1280, 1440 and 1920 pixels wide. It checks the walkthrough, source links, script viewer, phone layout and a 600 × 400 iframe. The [PR workflow](.github/workflows/checks.yml) runs these checks automatically.
 
 To check another accessible v2 workbench, pass its URL with `npm run test:layout -- <url>`. This runs only the shared frame measurements.
 

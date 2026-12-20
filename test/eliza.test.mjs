@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createSession, memoryChoice } from "../lib/eliza.mjs";
-import { explain, reasoning, references } from "../lib/notes.mjs";
+import { explain, paper, reasoning, references } from "../lib/notes.mjs";
 import { parseScript } from "../lib/script.mjs";
 
 const source = readFileSync(new URL("../public/DOCTOR.txt", import.meta.url), "utf8");
+const lines = source.split(/\r?\n/);
 const script = parseScript(source);
 const fresh = text => createSession(script).respond(text);
 
@@ -26,7 +27,15 @@ test("Weizenbaum's full 1966 conversation, including recall of turn 3 on turn 15
     const result = session.respond(input);
     assert.equal(result.response, expected, input);
     assert.ok(explain(result).length > 0);
-    assert.ok(references(result.trace).length >= 1);
+    const pages = reasoning(result);
+    assert.equal(pages.at(-1).detail, expected, input);
+    for (const page of pages) {
+      assert.ok(page.title && page.text, input);
+      if (page.line != null) assert.ok(lines[page.line - 1]?.trim().startsWith("("), input);
+    }
+    const links = references(result.trace);
+    assert.ok(links.length >= 1);
+    assert.ok(!links.some(([url]) => url === paper));
     return result;
   });
   assert.equal(turns.length, 15);
@@ -46,8 +55,27 @@ test("the first clause with keywords wins, then priority and pronoun changes app
   assert.deepEqual(steps[0].slots, ["", "YOU", "REMEMBER", "YOUR FIRST DAY"]);
   assert.equal(result.response, "DO YOU OFTEN THINK OF YOUR FIRST DAY");
   assert.ok(!result.trace.stored);
-  assert.match(explain(result), /“my”/);
+  assert.equal(result.trace.original, "I remember my first day");
+  const [keyword, substitution, match, reply] = reasoning(result);
+  assert.ok(keyword.text.includes(result.trace.original));
+  assert.match(keyword.detail, /REMEMBER \(5\).*MY \(2\)/);
+  assert.doesNotMatch(keyword.detail, /COMPUTERS/);
+  assert.equal(substitution.detail, clause);
+  assert.deepEqual([keyword.line, match.line, reply.line], [52, 53, 54]);
+  assert.deepEqual(match.parts.map(part => part.term), ["0", "YOU", "REMEMBER", "0"]);
+  assert.deepEqual(match.parts.map(part => part.words), steps[0].slots);
+  assert.deepEqual(match.parts.map(part => part.copied), [false, false, false, true]);
+  assert.ok(lines[reply.line - 1].includes("(DO YOU OFTEN THINK OF 4)"));
+  assert.match(explain(result), /4.*YOUR FIRST DAY/);
   assert.match(references(result.trace)[0][0], /#L52-L54$/);
+});
+
+test("a numbered part can copy no words, unlike a reply with no numbers", () => {
+  const result = fresh("I remember.");
+  assert.equal(result.response, "DO YOU OFTEN THINK OF");
+  assert.deepEqual(reasoning(result).at(-2).parts[3], { term: "0", words: "", copied: true });
+  assert.match(explain(result), /4.*empty/i);
+  assert.match(reasoning(result).at(-1).text, /4.*empty/i);
 });
 
 test("a redirect shares a reply cycle across different keywords within one session", () => {
@@ -65,11 +93,21 @@ test("PRE expands contractions, star lists accept alternatives and slash lists m
   const depressed = fresh("I’m depressed.");
   assert.equal(depressed.trace.steps[0].prepared, "YOU ARE DEPRESSED");
   assert.equal(depressed.response, "I AM SORRY TO HEAR YOU ARE DEPRESSED");
+  const pages = reasoning(depressed);
+  const matches = pages.filter(page => page.parts);
+  assert.deepEqual(matches.map(page => page.line), [224, 247]);
+  assert.deepEqual(matches[0].parts[2], { term: "0", words: "DEPRESSED", copied: true });
+  assert.equal(pages.find(page => page.line === 225).detail, "YOU ARE DEPRESSED");
+  assert.deepEqual(matches[1].parts[4], {
+    term: "(* SAD UNHAPPY DEPRESSED SICK)", words: "DEPRESSED", copied: true,
+  });
   assert.equal(fresh("Nobody listens.").response, "REALLY, NOBODY");
-  assert.match(explain(fresh("I believe I can.")), /same group/);
+  const belief = reasoning(fresh("I believe I can.")).at(-2);
+  assert.match(belief.text, /BELIEF/);
+  assert.deepEqual(belief.parts[2], { term: "(/BELIEF)", words: "BELIEVE", copied: false });
   const mom = fresh("My mom worries about me.");
   assert.equal(mom.response, "TELL ME MORE ABOUT YOUR FAMILY");
-  assert.match(explain(mom), /FAMILY/);
+  assert.match(reasoning(mom).at(-2).text, /FAMILY.*MOTHER/);
 });
 
 test("NEWKEY can pass to another keyword or exhaust the list", () => {
@@ -77,7 +115,22 @@ test("NEWKEY can pass to another keyword or exhaust the list", () => {
   assert.equal(like.trace.steps[0].template, "NEWKEY");
   assert.equal(like.trace.selected.word, "I");
   assert.equal(like.response, "YOU SAY YOU LIKE MUSIC");
+  assert.match(explain(like), /“like” first.*“I”/);
+  const pages = reasoning(like);
+  assert.deepEqual(pages.map(page => page.line).filter(Boolean), [416, 419, 420, 291, 292]);
+  assert.match(pages.find(page => page.line === 420).text, /NEWKEY/);
   assert.equal(fresh("Remember this.").trace.selected.word, "NONE");
+});
+
+test("WHY has its own replies and a separate link when neither pattern fits", () => {
+  const fallback = fresh("Why?");
+  const pages = reasoning(fallback);
+  assert.deepEqual(pages.map(page => page.line), [377, 391, 359, 360]);
+  assert.match(pages[1].text, /WHY.*WHAT/);
+  assert.match(references(fallback.trace)[0][0], /#L377-L391$/);
+  const direct = reasoning(fresh("Why can't I sleep?"));
+  assert.deepEqual(direct.slice(-2).map(page => page.line), [385, 386]);
+  assert.equal(direct.at(-2).parts[4].words, "SLEEP");
 });
 
 test("an unmatched keyword uses the built-in prompts independently of NONE", () => {
@@ -90,6 +143,15 @@ test("an unmatched keyword uses the built-in prompts independently of NONE", () 
   }
   assert.equal(session.respond("Clouds.").response, "I AM NOT SURE I UNDERSTAND YOU FULLY");
   assert.equal(session.respond("Clouds.").response, "PLEASE GO ON");
+});
+
+test("a spelling substitution can precede a redirect and a built-in prompt", () => {
+  const pages = reasoning(fresh("Dreamed."));
+  const substitution = pages.find(page => page.detail === "DREAMT");
+  assert.match(substitution.text, /DREAMED.*DREAMT/);
+  assert.doesNotMatch(substitution.text, /first and second person|pronoun/i);
+  assert.equal(pages.at(-1).line, 77);
+  assert.equal(pages.at(-1).detail, "HMMM");
 });
 
 test("the 7094 memory selector uses the last six-character chunk, including padding", () => {
@@ -118,26 +180,46 @@ test("the published COMPUTERS alias takes priority, even over ALIKE", () => {
   assert.equal(result.trace.selected.rank, 50);
 });
 
-test("reasoning follows the recorded steps and explains each idea once per conversation", () => {
+test("the walkthrough distinguishes saved replies, a blocked recall and a later recall", () => {
   const session = createSession(script);
-  const done = [];
-  const say = text => {
-    const turn = session.respond(text);
-    const notes = reasoning(turn, done.slice());
-    done.push(turn);
-    return notes.join(" ");
-  };
-  const first = say("I am sad.");
-  assert.match(first, /2nd fits: “… YOU ARE … \(SAD, UNHAPPY, DEPRESSED or SICK\) …”/);
-  assert.match(first, /used in turn\. This is reply 1; the next time it fits, ELIZA gives reply 2\./);
-  assert.match(first, /swaps first and second person/);
-  assert.match(first, /5 is “SAD”\. A number copies/);
-  const second = say("I am sad.");
-  assert.match(second, /This is reply 2 of 4; next time, reply 3\./);
-  assert.doesNotMatch(second, /used in turn|swaps first and second person|A number copies/);
-  const computers = say("Computers make me nervous.");
-  assert.match(computers, /COMPUTERS rule has no replies of its own\. It sends ELIZA to COMPUTER\./);
-  assert.match(computers, /“machines” to the same list/);
-  assert.doesNotMatch(say("You are a machine."), /“machines” to the same list/);
-  assert.ok(!references(fresh("I am sad.").trace).some(([href]) => href.includes("eliza.january1966")));
+  const first = session.respond("My bicycle.");
+  const saved = reasoning(first).find(page => page.line === 110);
+  assert.equal(saved.detail, "EARLIER YOU SAID YOUR BICYCLE");
+  assert.notEqual(saved.detail, first.response);
+  const waiting = session.respond("Clouds.");
+  assert.equal(waiting.trace.limit, 3);
+  assert.match(reasoning(waiting).find(page => page.line === 114).text, /turn 1.*3.*4/);
+  const blocked = session.respond("Remember this.");
+  assert.equal(blocked.trace.limit, 4);
+  assert.equal(blocked.trace.recalled, undefined);
+  assert.match(reasoning(blocked).find(page => page.line === 114).text, /keyword.*turn 1/i);
+  for (let i = 4; i <= 6; i++) session.respond("Clouds.");
+  const recall = session.respond("Rain.");
+  const last = reasoning(recall).at(-1);
+  assert.equal(last.line, saved.line);
+  assert.equal(last.detail, saved.detail);
+  assert.match(explain(recall), /turn 1/);
+  assert.ok(last.text.includes(first.input));
+  assert.match(references(recall.trace)[0][0], /#L110$/);
+});
+
+test("the opening prints a script line verbatim and replay leaves the reply cycle alone", () => {
+  const session = createSession(script);
+  const first = session.respond("Computers make me nervous.");
+  const pages = reasoning(first);
+  assert.deepEqual(pages.map(page => page.line).filter(Boolean), [161, 161, 151, 152]);
+  assert.deepEqual(pages.at(-2).parts, [{ term: "0", words: "COMPUTERS MAKE YOU NERVOUS", copied: false }]);
+  assert.equal(lines[pages.at(-1).line - 1].trim(), "(" + first.response + ")");
+  assert.match(explain(first), /Computers.*6.*1/);
+  assert.equal(fresh("Computers make me happy.").response, first.response);
+  assert.deepEqual(reasoning(first), pages);
+  for (const line of [153, 154, 155, 156, 157, 152]) {
+    const turn = session.respond("Machines.");
+    const reply = reasoning(turn).at(-1);
+    assert.equal(reply.line, line);
+    assert.equal(reply.detail, turn.response);
+    assert.ok(lines[line - 1].includes("(" + turn.response + ")"));
+    if (line === 157) assert.match(reply.text, /6.*next.*1\b/i);
+  }
+  assert.deepEqual(reasoning(first), pages);
 });
