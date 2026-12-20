@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { createSession } from "../lib/eliza.mjs";
-import { reasoning as steps, references } from "../lib/notes.mjs";
+import { copiedParts, explain, reasoning, references } from "../lib/notes.mjs";
 
 const alternatePrompt = "Computers make me happy.";
 
@@ -47,8 +47,8 @@ function RuleDetails({ trace, onToggle, showScript }) {
                 <dd>Choice {step.index + 1} of {step.count} <code>({step.template})</code>{" "}
                   <LineButton line={step.templateLine} showScript={showScript} />
                 </dd>
-                {step.slots.map((text, index) => step.template.split(/[() ]/).includes(String(index + 1)) &&
-                  <dd key={index}>Part {index + 1} → {text || "(empty)"}</dd>
+                {copiedParts(step).map(n =>
+                  <dd key={n}>Part {n} → {step.slots[n - 1] || "(empty)"}</dd>
                 )}
                 {step.prepared && <dd>Rewritten as <code>{step.prepared}</code></dd>}
                 {step.template === "NEWKEY" && <dd>Try the next keyword.</dd>}
@@ -75,6 +75,10 @@ function RuleDetails({ trace, onToggle, showScript }) {
 function showNote(event) {
   const detail = event.currentTarget;
   if (detail !== event.target || !detail.open) return;
+  reveal(detail);
+}
+
+function reveal(detail) {
   const transcript = detail.closest("#transcript");
   const item = detail.getBoundingClientRect();
   const view = transcript.getBoundingClientRect();
@@ -82,14 +86,70 @@ function showNote(event) {
   if (offset > 0) transcript.scrollTop += offset;
 }
 
-export default function Exchange({ turn, earlier, openingScript, showScript }) {
+function Walkthrough({ exchange, lines, showScript }) {
+  const [index, setIndex] = useState(0);
+  const guide = useRef(null);
+  const pages = useMemo(() => reasoning(exchange), [exchange]);
+  const { title, line, text, detail, parts } = pages[index];
+  const last = index === pages.length - 1;
+  function go(to) {
+    setIndex(to);
+    requestAnimationFrame(() => { if (guide.current) reveal(guide.current); });
+  }
+  return (
+    <details className="walk" ref={guide} onToggle={showNote}>
+      <summary>Step through the code</summary>
+      <div className="walk-controls">
+        <button type="button" className="ds-button ds-button--ghost" disabled={!index}
+          onClick={() => go(index - 1)}>Back</button>
+        <span>Step {index + 1} of {pages.length}</span>
+        <button type="button" className="ds-button ds-button--primary"
+          onClick={() => go(last ? 0 : index + 1)}>{last ? "Replay" : "Next step"}</button>
+      </div>
+      <div className="walk-step" aria-live="polite" aria-atomic="true">
+        <strong>{title}</strong>
+        {line && <div className="instruction">
+          <button type="button" onClick={event => showScript(event.currentTarget, line)}
+            aria-label={`Open line ${line} in DOCTOR`}>Line {line}</button>
+          <code>{lines[line - 1].trim()}</code>
+        </div>}
+        <p>{text}</p>
+        {parts && <table>
+          <thead><tr><th>Part</th><th>Pattern</th><th>Matching words</th></tr></thead>
+          <tbody>
+            {parts.map(({ term, words, copied }, i) => (
+              <tr key={i} className={copied ? "copied" : undefined}>
+                <th scope="row">{i + 1}</th>
+                <td><code>{term}</code></td>
+                <td>{words || <em>empty</em>}{copied && <small> · copied</small>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>}
+        {detail && <samp>{detail}</samp>}
+      </div>
+    </details>
+  );
+}
+
+export default function Exchange({ turn, lines, openingScript, showScript, enableNotes }) {
   const [variation, setVariation] = useState(null);
-  const reasoning = useRef(null);
+  const why = useRef(null);
   useEffect(() => {
     if (openingScript && !matchMedia("(max-height: 640px), (max-width: 840px) and (max-height: 790px)").matches) {
-      reasoning.current.open = true;
+      why.current.open = true;
     }
   }, [openingScript]);
+
+  function openExplanation() {
+    enableNotes();
+    why.current.open = true;
+    requestAnimationFrame(() => {
+      if (!why.current) return;
+      why.current.querySelector("summary").focus({ preventScroll: true });
+      reveal(why.current);
+    });
+  }
 
   // Run the substitution as a separate first turn. The reader's conversation
   // keeps its own memory, next reply and any text still in the composer.
@@ -103,21 +163,24 @@ export default function Exchange({ turn, earlier, openingScript, showScript }) {
     <article>
       <div className="line human"><span>You</span><p><Highlight input={input} trace={trace} /></p></div>
       <Reply>{response}</Reply>
+      <button type="button" className="ask-why" onClick={openExplanation}>Why this reply?</button>
       <div className="notes">
-        <details className="reasoning" ref={reasoning} onToggle={showNote}>
-          <summary>Reasoning</summary>
+        <details className="reasoning" ref={why} onToggle={showNote}>
+          <summary>Why this reply?</summary>
           <div className="annotation">
-            <ol className="steps">
-              {steps(exchange, variation ? [] : earlier).map(step => <li key={step}>{step}</li>)}
-            </ol>
+            <p>{explain(exchange)}</p>
             {openingScript && <p>{variation
-              ? "The question stayed the same. Only “Computers” mattered to this rule."
-              : "Would the question change if you replaced “nervous” with “happy”?"}</p>}
+              ? "Same question. Does it still sound as if ELIZA noticed how you felt?"
+              : "Would “nervous” and “happy” get the same question? Compare them as two separate first turns."}</p>}
             {openingScript && (
-              <button className="variation" type="button" onClick={toggleVariation}>
-                {variation ? "Restore the original line" : `Try “${alternatePrompt}”`}
-              </button>
+              <>
+                <button className="variation" type="button" onClick={toggleVariation}>
+                  {variation ? "Restore the original line" : `Try “${alternatePrompt}”`}
+                </button>
+                {variation && <p>Sending another line about computers in the conversation advances the list.</p>}
+              </>
             )}
+            <Walkthrough key={input} exchange={exchange} lines={lines} showScript={showScript} />
             <RuleDetails trace={trace} onToggle={showNote} showScript={showScript} />
           </div>
         </details>

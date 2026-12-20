@@ -51,7 +51,7 @@ async function checkNotesSwitch(page) {
   const input = page.locator("#message");
   const notes = page.locator(".notes");
   const prompt = page.locator("article .human p").first();
-  const response = page.locator("article samp").first();
+  const response = page.locator("article .machine samp").first();
   assert.equal(await setting.isChecked(), false);
   assert.equal(await notes.first().isVisible(), false);
   assert.equal(await prompt.textContent(), "Computers make me nervous.");
@@ -70,7 +70,7 @@ async function checkNotesSwitch(page) {
   assert.equal(await notes.first().isVisible(), false);
   assert.equal(await input.inputValue(), "I remember my first day.");
   await input.press("Enter");
-  assert.equal(await page.locator("article samp").last().textContent(), "DO YOU OFTEN THINK OF YOUR FIRST DAY");
+  assert.equal(await page.locator("article .machine samp").last().textContent(), "DO YOU OFTEN THINK OF YOUR FIRST DAY");
   assert.equal(await notes.last().isVisible(), false);
   await setting.press("Space");
   assert.equal(await page.locator(".references ol").first().isVisible(), true);
@@ -87,6 +87,83 @@ async function checkNotesSwitch(page) {
   assert.equal(await setting.isChecked(), false);
   assert.equal(await notes.first().isVisible(), false);
   console.log("Reasoning and references switch passed");
+}
+
+async function checkWalkthrough(page) {
+  const latest = page.locator("article").last();
+  const walk = latest.locator(".walk");
+  const next = walk.getByRole("button", { name: "Next step" });
+  const message = page.locator("#message");
+  await message.fill("A draft");
+  await latest.getByRole("button", { name: "Why this reply?" }).click();
+  assert.equal(await page.locator("#show-notes").isChecked(), true);
+  await walk.locator("summary").click();
+  assert.match(await walk.locator(".instruction code").innerText(), /COMPUTERS 50/);
+  await next.click();
+  assert.match(await walk.innerText(), /COMPUTERS MAKE YOU NERVOUS/);
+  await next.click();
+  await next.click();
+  await next.click();
+  assert.match(await walk.innerText(), /DO COMPUTERS WORRY YOU/);
+  await walk.getByRole("button", { name: "Replay" }).click();
+  await latest.locator(".variation").click();
+  assert.equal(await message.inputValue(), "A draft");
+  await message.fill("Computers make me happy.");
+  await message.press("Enter");
+  assert.equal(await latest.locator("samp").first().textContent(), "WHY DO YOU MENTION COMPUTERS");
+  await message.fill("I remember my first day.");
+  await message.press("Enter");
+  await latest.locator(".reasoning > summary").click();
+  await walk.locator("summary").click();
+  await next.click();
+  assert.match(await walk.innerText(), /YOU REMEMBER YOUR FIRST DAY/);
+  await next.click();
+  assert.deepEqual(await walk.locator("tbody tr td:last-child").allTextContents(),
+    ["empty", "YOU", "REMEMBER", "YOUR FIRST DAY · copied"]);
+  await walk.getByRole("button", { name: "Open line 53 in DOCTOR" }).click();
+  await page.locator('#doctor-script [aria-current][data-number="53"]').waitFor();
+  await page.getByText("How to read this script").click();
+  assert.ok(await page.locator(".script-key p").first().isVisible());
+  await page.getByLabel("Jump to a rule").selectOption({ label: "WHY" });
+  assert.equal(await page.locator(".script-key p").first().isVisible(), false);
+  await page.keyboard.press("Escape");
+  await next.click();
+  assert.match(await walk.locator(".instruction code").innerText(), /DO YOU OFTEN THINK OF 4/);
+  assert.equal(await walk.locator("samp").innerText(), "DO YOU OFTEN THINK OF YOUR FIRST DAY");
+  await walk.getByRole("button", { name: "Back" }).click();
+  await page.setViewportSize({ width: 320, height: 568 });
+  assert.ok(await walk.locator("table").isVisible());
+  assert.ok(await walk.evaluate(el => el.scrollWidth <= el.clientWidth));
+  await next.click();
+  await walk.getByRole("button", { name: "Back" }).click();
+  assert.ok(await walk.locator(".walk-controls").evaluate(el => el.scrollWidth <= el.clientWidth));
+  await walk.getByRole("button", { name: "Open line 53 in DOCTOR" }).click();
+  assert.equal(await message.isVisible(), false);
+  await page.getByRole("button", { name: "Fold DOCTOR script" }).click();
+  assert.ok(await walk.locator("table").isVisible());
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByText("Why a therapist?").click();
+  const history = page.getByRole("dialog");
+  assert.match(await history.innerText(), /15 of 24/);
+  assert.equal(await page.locator('a[href*="weizenbaum.eliza.1966"]').count(), 1);
+  await history.getByRole("button", { name: "Close", exact: true }).click();
+  await page.reload();
+  console.log("Walkthrough, comparison, script key and history passed");
+}
+
+async function checkEmbed(page) {
+  // The host hides both the standalone header and the introduction at this size.
+  await page.setViewportSize({ width: 600, height: 400 });
+  await page.setContent(`<body style="margin:0"><iframe width="600" height="400" style="border:0" src="${page.url()}"></iframe></body>`);
+  const frame = page.frameLocator("iframe");
+  await frame.getByRole("button", { name: "About ELIZA" }).click();
+  await frame.getByRole("button", { name: "Close", exact: true }).click();
+  await frame.locator(".ask-why").click();
+  await frame.locator(".walk summary").click();
+  await frame.getByRole("button", { name: "Next step" }).click();
+  assert.match(await frame.locator(".walk-step").innerText(), /ME → YOU/);
+  assert.ok(await frame.locator("#message").isVisible());
+  console.log("History and walkthrough work inside a 600 × 400 iframe");
 }
 
 async function checkStrip(button, name, frame) {
@@ -222,7 +299,9 @@ try {
   }
   if (app) {
     await checkNotesSwitch(page);
+    await checkWalkthrough(page);
     await checkScript(page);
+    await checkEmbed(page);
   }
 } finally {
   await browser?.close();
