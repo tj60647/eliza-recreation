@@ -4,24 +4,22 @@ Updated: 2026-12-19
 
 ## Where it stands
 
-The [ELIZA explorable](https://eliza.aroughidea.com/) is live; TJ called 2026-12-18 a good stopping point. On 2026-12-19 TJ found the reasoning shallow and repetitive across replies, and the 1966 paper cited on every reply. [PR #7](https://github.com/tj60647/eliza-recreation/pull/7) is open with the fix. Reasoning is now a numbered list of the steps the program took on that turn, each general idea is explained once per conversation, and the paper is linked once, under the title. Tests and the layout checks pass.
+The [ELIZA explorable](https://eliza.aroughidea.com/) is live; TJ called 2026-12-18 a good stopping point. On 2026-12-19 TJ found the reasoning shallow and repetitive across replies, and the 1966 paper cited on every reply. [PR #7](https://github.com/tj60647/eliza-recreation/pull/7), merged and checked on the live site on 2026-12-19, fixed both. Reasoning is now a numbered list of the steps the program took on that turn, each general idea is explained once per conversation, and the paper is linked once, under the title. Only `main` remains; the leftover branches were deleted.
 
 The page runs [the published DOCTOR script](public/DOCTOR.txt) in the browser, with no server and no keys. The [interpreter](lib/eliza.mjs) records the rules behind each reply, and **Show reasoning and references** explains them. The layout is a full-window v2 workbench: an introduction you can resize and fold, a conversation that scrolls on its own, and the DOCTOR script in a pane you can fold. The opening example is “Computers make me nervous.” → “DO COMPUTERS WORRY YOU”. To work locally, run `npm run dev` and visit [localhost:3000](http://localhost:3000/).
 
 ## Next step
 
-TJ checks [PR #7](https://github.com/tj60647/eliza-recreation/pull/7)'s preview with **Show reasoning and references** on (the opening, then “I am sad.” twice), and merges it or asks for changes.
+TJ adds an ELIZA mention to the explorables instructions, linking to eliza.aroughidea.com as one of the many ELIZA clones. The mention probably doesn't exist yet (TJ, 2026-12-19). A search on 2026-12-18 found none in `llm-explorables` (main, every branch, GitHub code search), in the design system, or in Claude's notes and skills. The only page found that mentions ELIZA is the A Rough Idea projects gallery, `aroughidea-platform/src/data/projects.ts`, whose `eliza` entry already links to eliza.aroughidea.com.
 
 ## After that
 
-- TJ adds an ELIZA mention to the explorables instructions, linking to eliza.aroughidea.com as one of the many ELIZA clones. The mention probably doesn't exist yet (TJ, 2026-12-19). A search on 2026-12-18 found none in `llm-explorables` (main, every branch, GitHub code search), in the design system, or in Claude's notes and skills. The only page found that mentions ELIZA is the A Rough Idea projects gallery, `aroughidea-platform/src/data/projects.ts`, whose `eliza` entry already links to eliza.aroughidea.com.
 - ELIZA has a relationship with [SNARC](https://github.com/tj60647/snarc), the neural-net physical machine demo: both are historical machines that TJ has recreated (TJ, 2026-12-19). Musicolour might belong with them too, but stays out for now (TJ, 2026-12-19). What the relationship becomes is open: a grouping in the Project Register (TJ makes those on the register's page), links between the two sites, or both.
 - Refresh the gallery entry's description in `aroughidea-platform` (still “A clone of Weizenbaum's DOCTOR script with reasoning traces and academic references.”) to match the rebuild: the 1966 DOCTOR script running in the browser, explaining the rule behind each reply.
 - If the page gets embedded in an A Rough Idea host, check it inside that host. The [README](README.md) shows the iframe setup. Measure the room left for the transcript and composer while the host's own navigation shows.
 
 ## Blocked or waiting
 
-- PR #7 waits on TJ's review.
 - The explorables mention waits on TJ writing it.
 
 ## Open questions
